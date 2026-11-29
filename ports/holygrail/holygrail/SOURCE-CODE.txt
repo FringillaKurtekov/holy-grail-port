@@ -1,0 +1,43 @@
+THIRD-PARTY SOURCE CODE
+======================
+
+This package includes third-party binaries. Their applicable notices and
+licenses are in licenses/third-party/. Pinned upstream sources and versions:
+
+GMLoaderNext (GPL-2.0)
+  Source revision used for the runner and video plugin:
+  https://github.com/JeodC/gmloader-next/tree/02ef2c15f8bb6b05cbc7c8375a7bacc6a073697c
+  Plugin sources and Makefile:
+  https://github.com/JeodC/gmloader-next/tree/02ef2c15f8bb6b05cbc7c8375a7bacc6a073697c/plugins/video-ffmpeg
+  This port also applies its source patches from the project repository.
+
+FFmpeg (LGPL-2.1-or-later, statically linked in the video plugin)
+  Version n4.4.5 source:
+  https://ffmpeg.org/releases/ffmpeg-4.4.5.tar.xz
+  The matching plugin source is linked above. The plugin's SDL_kitchensink
+  submodule is pinned to:
+  https://github.com/katajakasa/SDL_kitchensink/tree/84b82fd00fda3ce8cd47e22139d3c07d2c0ac0dc
+  The exact historical FFmpeg configure flags were not recovered. The bundled
+  upstream notice describes an LGPL-only configuration; bit-for-bit
+  reproducibility has not been verified. See the source project's
+  docs/FFMPEG-SOURCE-STATUS.md for details and the source-bundle builder.
+
+UndertaleModTool / UndertaleModCli (GPL-3.0)
+  Source tag 0.9.2.0:
+  https://github.com/UnderminersTeam/UndertaleModTool/tree/0.9.2.0
+  The pinned Underanalyzer revision is recorded in the source project's
+  scripts/build_utmt_arm64.sh.
+
+.NET runtime (MIT and bundled third-party notices)
+  Linux ARM64 runtime version 10.0.15:
+  https://github.com/dotnet/runtime/tree/v10.0.15
+  Matching runtime and managed-dependency notices are included in
+  licenses/third-party/.
+
+Other source projects
+  astcenc: https://github.com/ARM-software/astc-encoder
+  Info-ZIP: https://infozip.sourceforge.net/
+
+The project's source repository, including build scripts and the source-bundle
+builder, is:
+  https://github.com/FringillaKurtekov/holy-grail-port

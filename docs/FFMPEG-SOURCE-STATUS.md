@@ -40,9 +40,11 @@ For static linking, §6 requires the corresponding FFmpeg source and the
 application/plugin source or object materials that let a recipient modify the
 library and relink the work. The source bundle created by the script above
 provides the pinned FFmpeg source, GMLoaderNext/plugin source and Makefile, and
-the pinned SDL_kitchensink source. Publish that bundle and the applicable
-notices with the binary. State that the exact original configure flags were not
-recovered; do not present an invented command as the historical recipe. The
+the pinned SDL_kitchensink source. Publish that bundle, or give direct,
+version-pinned links to equivalent source and relinking materials alongside the
+binary. A link to the repository root alone is not a clear source offer. State
+that the exact original configure flags were not recovered; do not present an
+invented command as the historical recipe. The
 accompanying upstream notice identifies the build as LGPL-only, but that claim
 has not been independently confirmed from the binary. FFmpeg's
 [compliance guidance](https://ffmpeg.org/legal.html) recommends recording the

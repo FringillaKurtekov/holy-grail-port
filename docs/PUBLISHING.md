@@ -50,10 +50,12 @@ source/build materials.
       workflow. Users combine the distributed runtime with their own content
       during first-run setup. The PortMaster convention is not written clearance
       from YoYo Games.
-- [ ] Publish the FFmpeg source bundle and notices with the binary, and describe
-      the static-link/relinking materials. The exact historical configure flags
-      are unavailable; disclose this reproducibility gap rather than inventing
-      a command. Verify or accurately qualify the upstream LGPL-only build claim.
+- [ ] Publish the FFmpeg source bundle with the binary, or provide direct,
+      version-pinned links to equivalent source and relinking materials in the
+      Release description. A repository-root link alone is insufficiently
+      specific. The exact historical configure flags are unavailable; disclose
+      this reproducibility gap rather than inventing a command. Verify or
+      accurately qualify the upstream LGPL-only build claim.
 - [ ] Include applicable notices for every binary in the package: GMLoaderNext,
       guest libraries, UndertaleModCli/.NET dependencies, astcenc, Info-ZIP,
       SDL_kitchensink, and the exact FFmpeg plugin build. Make corresponding
@@ -61,7 +63,8 @@ source/build materials.
       The original FFmpeg configure line is unavailable; disclose that fact and
       do not claim a bit-for-bit reproducible build. If the plugin remains,
       attach the archive produced by
-      `scripts/build_ffmpeg_source_bundle.sh` with the Release.
+      `scripts/build_ffmpeg_source_bundle.sh` or provide equally complete,
+      version-pinned source links in the Release description.
 - [ ] Exclude all Steam game files and derived game content: `game.droid`,
       `holygrail.port`, music, videos, language data, and converted textures.
       Do not upload a locally generated private ZIP.

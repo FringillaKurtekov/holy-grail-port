@@ -275,6 +275,7 @@ def test_installable_port_package():
             assert "holygrail/.first-run-required" in names
             assert "holygrail/first_run.sh" in names
             assert "holygrail/prepare_game.csx" in names
+            assert "holygrail/SOURCE-CODE.txt" in names
             assert "holygrail/tools/utmt/UndertaleModCli" in names
             assert not any("/tools/utmt/Scripts/" in n for n in names), \
                 "optional UTMT scripts/examples must not be redistributed"

@@ -89,7 +89,9 @@ bit-identical rebuilding. Its static-linking terms do require the corresponding
 library source and the source/object materials for the work that uses it so a
 recipient can modify the library and relink the application. The source bundle
 contains the identified FFmpeg version, plugin source/Makefile and pinned
-SDL_kitchensink source; publish it beside the binary and explain that the
+SDL_kitchensink source. Publish that bundle, or provide direct, version-pinned
+links to equivalent source and relinking materials alongside the binary; a link
+to the repository root alone is not a clear source offer. Explain that the
 original configure flags are unavailable. The upstream notice identifies the
 binary as LGPL-only, but we have not independently verified its enabled
 components. FFmpeg's [compliance guidance](https://ffmpeg.org/legal.html)
