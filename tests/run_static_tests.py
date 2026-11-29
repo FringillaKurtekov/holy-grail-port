@@ -257,6 +257,10 @@ def test_installable_port_package():
         for name in build_port_release.GUEST_LIBS:
             with open(os.path.join(guest, name), "wb") as f:
                 f.write(("fixture-" + name).encode("ascii"))
+        sample_dir = os.path.join(utmt, "Scripts", "UTDR Scripts", "Borders")
+        os.makedirs(sample_dir)
+        with open(os.path.join(sample_dir, "sample.png"), "wb") as f:
+            f.write(b"unneeded upstream sample asset")
         archive = build_port_release.build(argparse.Namespace(
             runner=inputs["runner"], libyoyo=inputs["libyoyo.so"],
             guest_libs=guest, video_plugin=inputs["plugin"], utmt_dir=utmt,
@@ -272,11 +276,25 @@ def test_installable_port_package():
             assert "holygrail/first_run.sh" in names
             assert "holygrail/prepare_game.csx" in names
             assert "holygrail/tools/utmt/UndertaleModCli" in names
+            assert not any("/tools/utmt/Scripts/" in n for n in names), \
+                "optional UTMT scripts/examples must not be redistributed"
             assert "holygrail/lib/arm64-v8a/libyoyo.so" in names
             assert "holygrail/options.ini" in names
             assert "holygrail/splash.png" in names
             assert "holygrail/holygrail/splash.png" not in names
             assert "holygrail/holygrail/licenses/third-party/third-party.txt" in names
+            for notice in (
+                    "Apache-2.0.txt",
+                    "dotnet-runtime-10.0.15-THIRD-PARTY-NOTICES.TXT",
+                    "FFmpeg.LICENSE",
+                    "FFmpeg.README",
+                    "Magick.NET-Q8-AnyCPU-NOTICE.txt",
+                    "Managed-dependencies-NOTICE.txt",
+                    "SDL_kitchensink-LICENSE.txt",
+                    "SharpZipLib-LICENSE.txt",
+                    "SOURCES.txt"):
+                assert "holygrail/licenses/third-party/" + notice in names, \
+                    "missing packaged third-party notice/source inventory: " + notice
             assert not any(n.lower().endswith(build_port_release.FORBIDDEN_SUFFIXES)
                            for n in names), "game payload included in installable port"
             assert z.testzip() is None

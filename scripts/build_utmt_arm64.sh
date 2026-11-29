@@ -44,9 +44,6 @@ DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 dotnet publish "$tmp/source/UndertaleMod
 
 cp -a "$tmp/publish" "$OUT"
 cp "$tmp/source/README.md" "$tmp/source/SCRIPTS.md" "$tmp/source/LICENSE.txt" "$OUT/"
-if [ -d "$tmp/source/UndertaleModTool/Scripts" ]; then
-    cp -a "$tmp/source/UndertaleModTool/Scripts" "$OUT/Scripts"
-fi
 chmod +x "$OUT/UndertaleModCli"
 file "$OUT/UndertaleModCli"
 echo "Self-contained ARM64 UndertaleModCli built at: $OUT"

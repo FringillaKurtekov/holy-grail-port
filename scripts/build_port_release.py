@@ -113,6 +113,10 @@ def build(args):
         tools = os.path.join(game_dir, "tools")
         os.makedirs(os.path.join(tools, "utmt"), exist_ok=True)
         for base, dirs, files in os.walk(utmt_dir, followlinks=False):
+            # UTMT's optional script bundle includes unrelated game-specific
+            # examples/assets (including Deltarune material). This port invokes
+            # only its own prepare_game.csx, so do not redistribute those files.
+            dirs[:] = [name for name in dirs if name != "Scripts"]
             if any(os.path.islink(os.path.join(base, name)) for name in dirs):
                 raise ValueError("UTMT directory contains a symlink directory")
             for filename in files:

@@ -1,0 +1,59 @@
+Managed dependencies in the self-contained UndertaleModCli
+=========================================================
+
+Package versions below are read from the UndertaleModCli.deps.json shipped in
+the release package. License identifiers are the NuGet package license
+expressions/metadata. The .NET runtime bundle's detailed third-party notices
+are in dotnet-runtime-10.0.15-THIRD-PARTY-NOTICES.TXT; Apache-2.0 text is in
+Apache-2.0.txt. MIT packages are covered by the MIT text below and the listed
+copyright notices.
+
+The exact upstream notice distributed with Magick.NET-Q8-AnyCPU 14.16.0 is
+included as Magick.NET-Q8-AnyCPU-NOTICE.txt. It contains the Magick.NET,
+ImageMagick 7.1.2-29 license and bundled third-party notices for that package.
+
+Component                                             Version       License
+Microsoft.CodeAnalysis.Common/CSharp/Scripting       5.9.0         MIT
+Newtonsoft.Json                                      13.0.4        MIT
+System.CommandLine                                   2.0.11        MIT
+SharpZipLib                                          1.4.2         MIT
+Magick.NET.Core and Magick.NET-Q8-AnyCPU              14.16.0       Apache-2.0
+runtime.osx.10.10-x64.CoreCompat.System.Drawing       6.0.5.128     MIT (Mono)
+
+Copyright notices
+-----------------
+Microsoft.CodeAnalysis and System.CommandLine:
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+Newtonsoft.Json:
+Copyright (c) 2007 James Newton-King.
+
+SharpZipLib:
+Copyright (c) 2000-2022 SharpZipLib Contributors.
+
+Magick.NET:
+Copyright (c) 2013-2026 Dirk Lemstra.
+
+Mono/CoreCompat System.Drawing:
+Copyright (c) .NET Foundation Contributors.
+
+MIT License
+-----------
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

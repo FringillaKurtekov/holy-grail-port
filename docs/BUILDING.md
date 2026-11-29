@@ -73,7 +73,9 @@ bash scripts/build_utmt_arm64.sh "$ROOT/local/device-tools/utmt-linux-arm64"
 Prepare the remaining maintainer inputs: ARM64 NEON `astcenc`, ARM64 Info-ZIP
 `zip`, and a notices directory
 containing the applicable licenses for GMLoaderNext, UndertaleModCli, astcenc,
-Info-ZIP and FFmpeg. Obtain the matching FFmpeg notices from the
+Info-ZIP, .NET 10.0.15 and its dependencies, SDL_kitchensink and FFmpeg. The
+repository carries the .NET runtime notices and SDL_kitchensink license; retain
+them in the package. Obtain the matching FFmpeg notices from the
 [PortMaster Deltarune runtime notices](https://github.com/PortsMaster/PortMaster-New/tree/main/ports/deltarune/deltarune/license).
 Then assemble the installable package:
 

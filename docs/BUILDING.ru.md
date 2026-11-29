@@ -73,7 +73,9 @@ bash scripts/build_utmt_arm64.sh "$ROOT/local/device-tools/utmt-linux-arm64"
 
 Подготовьте остальные файлы сопровождающего: ARM64 NEON `astcenc`, ARM64 Info-ZIP
 `zip` и каталог уведомлений с лицензиями GMLoaderNext,
-UndertaleModCli, astcenc, Info-ZIP и FFmpeg. Уведомления FFmpeg возьмите из
+UndertaleModCli, astcenc, Info-ZIP, .NET 10.0.15 и его зависимостей,
+SDL_kitchensink и FFmpeg. Уведомления .NET и лицензию SDL_kitchensink проект
+хранит в `licenses/third-party/`; сохраните их в пакете. Уведомления FFmpeg возьмите из
 [PortMaster Deltarune](https://github.com/PortsMaster/PortMaster-New/tree/main/ports/deltarune/deltarune/license).
 Затем соберите пакет:
 

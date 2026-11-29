@@ -18,7 +18,8 @@ It does not authorize redistribution of game data or a ready-to-run game build.
       MIT licence. See `docs/legal.md`.
 - [x] Confirm third-party notices and the status of the GMLoaderNext patches.
       Runtime asset bundles must carry matching FFmpeg notices and source/build
-      materials required by its LGPL terms; see `docs/legal.md`.
+      materials required by its LGPL terms; see `docs/legal.md` and
+      `docs/FFMPEG-SOURCE-STATUS.md`.
 - [ ] Finish and accurately record the live regression tests. Do not call the
       music issue fixed until the relevant battle scenes and longer sessions
       have passed.
@@ -39,20 +40,28 @@ not audit the rest of the repository or its history.
 
 ## Before publishing the installable PortMaster package
 
-This project currently has no installable Release package. The target artifact
-is `dist/release/holygrail.zip`, assembled by
-`scripts/build_port_release.py`. It contains runtime and first-run tools, but no
-game data. The builder does not establish legal permission or verify the
-completeness of upstream source/build materials.
+An ignored local test artifact exists at `dist/release/holygrail.zip`, assembled
+by `scripts/build_port_release.py`. It contains runtime and first-run tools, but
+no game data. It is not yet cleared for a public Release: the builder does not
+establish legal permission or verify the completeness of upstream
+source/build materials.
 
 - [ ] Check the GameMaker runtime and PortMaster packaging terms for the chosen
       workflow. Users combine the distributed runtime with their own content
       during first-run setup. The PortMaster convention is not written clearance
       from YoYo Games.
+- [ ] Publish the FFmpeg source bundle and notices with the binary, and describe
+      the static-link/relinking materials. The exact historical configure flags
+      are unavailable; disclose this reproducibility gap rather than inventing
+      a command. Verify or accurately qualify the upstream LGPL-only build claim.
 - [ ] Include applicable notices for every binary in the package: GMLoaderNext,
-      guest libraries, UndertaleModCli, astcenc, Info-ZIP, and the exact FFmpeg
-      plugin build. Make corresponding source, configuration, and relinking
-      materials available as required by their licences.
+      guest libraries, UndertaleModCli/.NET dependencies, astcenc, Info-ZIP,
+      SDL_kitchensink, and the exact FFmpeg plugin build. Make corresponding
+      source and relinking materials available as required by their licences.
+      The original FFmpeg configure line is unavailable; disclose that fact and
+      do not claim a bit-for-bit reproducible build. If the plugin remains,
+      attach the archive produced by
+      `scripts/build_ffmpeg_source_bundle.sh` with the Release.
 - [ ] Exclude all Steam game files and derived game content: `game.droid`,
       `holygrail.port`, music, videos, language data, and converted textures.
       Do not upload a locally generated private ZIP.

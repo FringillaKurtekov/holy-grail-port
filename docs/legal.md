@@ -58,9 +58,10 @@ source package deliberately requires the user to provide their own game files.
 | Component | Licence | Role | Redistributable? |
 | --- | --- | --- | --- |
 | GMLoaderNext | GPL-2.0 | ARM64 runner in the PortMaster package; AAsset stream and portable-music support | include corresponding source, patches, and GPL notice |
-| `libgmlvideo-ffmpeg.so` | plugin notice identifies static FFmpeg 4.4.5 under LGPL-2.1-or-later; the tested 4,168,600-byte artifact matches the PortMaster Deltarune plugin by recorded SHA-256 | MP4 cutscenes | package with FFmpeg notices/license and corresponding source/build information; see below |
+| `libgmlvideo-ffmpeg.so` | plugin notice identifies static FFmpeg 4.4.5 under LGPL-2.1-or-later; the tested 4,168,600-byte artifact matches the PortMaster Deltarune plugin by recorded SHA-256 | MP4 cutscenes | upstream plugin/FFmpeg sources are identified below, but the exact FFmpeg configure line for this binary is still unverified; do not describe the binary release as LGPL-complete until that is resolved |
 | `astcenc` | Apache-2.0 | ARM64 texture compression during first-run setup | include upstream license/notice |
-| UndertaleModCli | GPLv3 | on-device first-run game data conversion | include corresponding source and GPL notice |
+| UndertaleModCli | GPLv3 | on-device first-run game data conversion | include corresponding source and GPL notice; optional upstream `Scripts/` examples are excluded from our package |
+| .NET runtime and UndertaleModCli dependencies | MIT, Apache-2.0 and other notices listed by the pinned .NET runtime and NuGet packages | run the self-contained ARM64 converter | include matching .NET runtime notices and package licenses; inventory in `licenses/third-party/` |
 | Info-ZIP `zip` | upstream license | creates the local `.port` archive | include upstream license/notice |
 | gptokeyb | GPLv2 | provided by PortMaster on device | not shipped |
 | PortMaster scripts (`control.txt`, `funcs.txt`) | MIT | loaded from the user's PortMaster install | not shipped |
@@ -72,20 +73,28 @@ the installable files-needed package and rejects known game-data extensions.
 ### FFmpeg plugin source and notices
 
 The matching PortMaster plugin bundle identifies FFmpeg n4.4.5, statically
-linked under LGPL 2.1 or later, and provides `FFmpeg.LICENSE` and
-`FFmpeg.README`. The plugin implementation and Makefile are in the pinned
-[GMLoaderNext source](https://github.com/JeodC/gmloader-next/tree/02ef2c15f8bb6b05cbc7c8375a7bacc6a073697c/plugins/video-ffmpeg);
-the FFmpeg source is available from
-[ffmpeg.org](https://ffmpeg.org/releases/ffmpeg-4.4.5.tar.xz). The installable
-PortMaster package includes the license and build notice. Preserve the matching
-source, exact configure/build recipe,
-plugin source, and applicable notices when redistributing the statically linked
-plugin. The exact build recipe and complete relinking-materials set for the
-matching binary have not yet been independently verified; the package builder
-only copies supplied notices and does not certify LGPL compliance. FFmpeg's own
-[compliance guidance](https://ffmpeg.org/legal.html) describes the obligations;
-a source link must point to the exact version and materials corresponding to
-the binary.
+linked under LGPL 2.1 or later. Its plugin implementation and Makefile are in
+the pinned [GMLoaderNext source](https://github.com/JeodC/gmloader-next/tree/02ef2c15f8bb6b05cbc7c8375a7bacc6a073697c/plugins/video-ffmpeg);
+the plugin also uses the `SDL_kitchensink` submodule pinned by that GMLoaderNext
+revision. The FFmpeg source is available from
+[ffmpeg.org](https://ffmpeg.org/releases/ffmpeg-4.4.5.tar.xz). The package carries
+the FFmpeg license/readme and SDL_kitchensink MIT notice.
+
+The accompanying FFmpeg README says the build used `--disable-everything` plus
+a fixed LGPL-only set and points to a `build.txt` for the exact configure line.
+That file is absent at the pinned GMLoaderNext revision, so the original binary
+cannot currently be reproduced bit-for-bit from the recorded build instructions.
+This is a reproducibility and verification gap; LGPL-2.1 does not itself require
+bit-identical rebuilding. Its static-linking terms do require the corresponding
+library source and the source/object materials for the work that uses it so a
+recipient can modify the library and relink the application. The source bundle
+contains the identified FFmpeg version, plugin source/Makefile and pinned
+SDL_kitchensink source; publish it beside the binary and explain that the
+original configure flags are unavailable. The upstream notice identifies the
+binary as LGPL-only, but we have not independently verified its enabled
+components. FFmpeg's [compliance guidance](https://ffmpeg.org/legal.html)
+recommends publishing the configure/build details; the package builder only
+copies notices and does not certify compliance.
 
 ## 4. This project's own material
 

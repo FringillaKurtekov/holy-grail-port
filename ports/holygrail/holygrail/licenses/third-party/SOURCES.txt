@@ -1,0 +1,39 @@
+Third-party source and build references
+========================================
+
+These references identify source for the third-party components in this
+package. Versions are pinned where known. This inventory is not a substitute
+for the component licenses or notices shipped beside this file.
+
+GMLoaderNext
+  Source revision: https://github.com/JeodC/gmloader-next/tree/02ef2c15f8bb6b05cbc7c8375a7bacc6a073697c
+  This project applies patches from patches/ in its source repository.
+
+UndertaleModTool / UndertaleModCli
+  Source tag: https://github.com/UnderminersTeam/UndertaleModTool/tree/0.9.2.0
+  Underanalyzer source revision is pinned in scripts/build_utmt_arm64.sh.
+  Optional upstream Scripts/ examples are deliberately not included in this
+  package; the port runs its own prepare_game.csx.
+
+.NET runtime
+  Linux ARM64 runtime version: 10.0.15
+  Source/release: https://github.com/dotnet/runtime/tree/v10.0.15
+  Runtime third-party notices and the managed dependency inventory are shipped
+  in this directory.
+  Magick.NET-Q8-AnyCPU 14.16.0's complete upstream Notice.txt is also shipped
+  here as Magick.NET-Q8-AnyCPU-NOTICE.txt, including ImageMagick and bundled
+  third-party notices.
+
+FFmpeg video plugin
+  FFmpeg source archive: https://ffmpeg.org/releases/ffmpeg-4.4.5.tar.xz
+  Plugin and Makefile: https://github.com/JeodC/gmloader-next/tree/02ef2c15f8bb6b05cbc7c8375a7bacc6a073697c/plugins/video-ffmpeg
+  SDL_kitchensink source revision:
+  https://github.com/katajakasa/SDL_kitchensink/tree/84b82fd00fda3ce8cd47e22139d3c07d2c0ac0dc
+  The exact FFmpeg configure/build line corresponding to the distributed static
+  plugin has not been recovered. See docs/FFMPEG-SOURCE-STATUS.md in the source
+  repository; do not claim an exact rebuild recipe or complete LGPL relinking
+  materials until this gap is resolved.
+
+Other components
+  astcenc: https://github.com/ARM-software/astc-encoder
+  Info-ZIP: https://infozip.sourceforge.net/
