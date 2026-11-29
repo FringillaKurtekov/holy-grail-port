@@ -1,5 +1,5 @@
-# The game reads the controller natively, so buttons are deliberately NOT
-# mapped to keyboard keys here (that would duplicate every input).
+# The game reads the controller natively. Keep keyboard mappings minimal to
+# avoid sending duplicate input through gptokeyb.
 #
 # Default in-game gamepad bindings (rebindable in Options):
 #   A (gp_face1)      jump
@@ -8,8 +8,9 @@
 #   D-pad / stick     move
 #   Start             pause / back
 #
-# gptokeyb is still launched because it provides the PortMaster kill combo
-# (Select + Start). Select is otherwise unused by the game, so it also sends
-# Enter, which is the only keyboard key the game checks for "press Enter"
-# prompts.
+# Keep Start off Enter: the game receives native gamepad Start for pause, while
+# gptokeyb's default Start=Enter would inject a second, unrelated input.
+# F10 is an unused sink key. Select (back) sends Enter for text prompts. The
+# Select + Start PortMaster kill combo remains handled by gptokeyb.
 back = enter
+start = f10

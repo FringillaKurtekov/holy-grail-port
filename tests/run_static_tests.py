@@ -100,7 +100,10 @@ def test_gptk():
         assert re.match(r"^[a-z0-9_]+ = .*$", ln), "bad gptk line: %r" % ln
     # The game reads the pad natively; do not map every button to a key.
     mapped = [ln.split("=")[0].strip() for ln in lines]
-    assert len(mapped) <= 2, "too many key mappings: %s" % mapped
+    assert mapped == ["back", "start"], "unexpected key mappings: %s" % mapped
+    assert "back = enter" in lines, "Select should still send Enter for text prompts"
+    assert "start = f10" in lines, \
+        "Start must not inject gptokeyb's default Enter alongside native gamepad input"
     return "%d mapping(s): %s" % (len(mapped), mapped)
 
 

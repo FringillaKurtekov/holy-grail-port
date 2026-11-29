@@ -129,8 +129,9 @@ never publish `holygrail.port`, `saves/data/`, or `saves/textures/`.
 
 ## 6. Controls
 
-The game reads the controller natively, so the `.gptk` file deliberately maps
-almost nothing (double input would otherwise occur).
+The game reads the controller natively, so the `.gptk` file keeps mappings
+minimal. Select maps to Enter for text prompts; Start maps to unused F10 so
+gptokeyb does not inject its default Enter in addition to native gamepad Start.
 
 | Input | Action |
 | --- | --- |

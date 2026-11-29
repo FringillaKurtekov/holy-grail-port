@@ -28,7 +28,7 @@ and reproducibility of the generated splash.
 | xml | PASS | `gameinfo.xml` parses |
 | line endings | PASS | shipped text LF-only; launcher has shebang |
 | no binaries in source | PASS | `ports/` contains no large blobs |
-| gptk | PASS | one mapping (`back = enter`); no pad→key duplication |
+| gptk | PASS | Select maps to Enter; Start maps to unused F10 to avoid duplicate keyboard input |
 | private zip | PASS | 145 entries; required layout; no `.exe`/`.dll`; no `data.win` |
 | port archive | PASS | 105 stored entries: libyoyo, `game.droid`, `options.ini`, splash, 101 absolute music aliases |
 | absolute zip writer | PASS | leading `/` retained exactly in the ZIP directory |
