@@ -1,6 +1,8 @@
 # HOLY GRAIL for DUMMIES — experimental PortMaster port (RG40XX H / KNULLI)
 
-**Experimental; not a ready-to-run public release.** The baseline private build
+**Quick start:** [Install (English)](docs/INSTALL.md) · [Установка (русский)](docs/INSTALL.ru.md) · [Build from source (English)](docs/BUILDING.md) · [Сборка (русский)](docs/BUILDING.ru.md) · [Русский README](README.ru.md)
+
+**Experimental; no ready-to-run release is currently available.** The baseline private build
 was smoke-tested on an Anbernic RG40XX H / KNULLI (2026-11-14): boot, menu,
 intro, gameplay, input, audio, saves and clean exit. The reported intermittent
 music loss after respawn has been fixed and confirmed in-game; see
@@ -23,6 +25,7 @@ and not an ARM translation layer.
 | --- | --- |
 | `ports/holygrail/` | the PortMaster package (launcher, `port.json`, `gameinfo.xml`, loader config, key mapping, licence) |
 | `scripts/build_private.py` | builds a **private** runnable package from your own game files |
+| `scripts/build_runtime_assets.py` | assembles a runtime-only Release ZIP without game data |
 | `scripts/build_public.py` | builds the shareable, source-only ZIP |
 | `scripts/make_splash.py` | generates the original 640×480 pixel-art loader splash |
 | `scripts/patch_private_splash.py` | updates an existing private ZIP without rerunning texture export |
@@ -32,14 +35,30 @@ and not an ARM translation layer.
 | `tests/run_static_tests.py` | checks that do not need the handheld |
 | `tests/test-report.md` | results and the hardware test plan |
 | `docs/compatibility.md` | component/device compatibility matrix |
-| `docs/BUILDING.md` / `docs/BUILDING.ru.md` | private build, verification, and install guide (EN/RU) |
+| `docs/BUILDING.md` / `docs/BUILDING.ru.md` | private build and verification guide (EN/RU) |
+| `docs/INSTALL.md` / `docs/INSTALL.ru.md` | Release-based and locally built installation guide (EN/RU) |
 | `docs/legal.md` | what may and may not be distributed |
 | `docs/PUBLISHING.md` | source-only publication checklist |
 | `patches/` | experimental GPL-2.0 GMLoaderNext patch and provenance |
 
-The public ZIP contains no game data, no runner and no binaries. It cannot
-launch. That is deliberate: the game files and the GameMaker runtime are not
-redistributable (see `docs/legal.md`).
+The source-only ZIP contains no game data, runner, or binaries and cannot launch.
+GitHub Releases are intended to provide the non-game runtime assets used by the
+PortMaster GameMaker package workflow. They will not contain Steam game data;
+users build their game-specific package locally. See `docs/legal.md` for runtime
+terms, third-party notices, and source links.
+
+## Quick start: install or build
+
+1. **Use runtime assets from a GitHub Release:** download the runtime-only bundle
+   and follow
+   [the installation guide](docs/INSTALL.md) (or its
+   [Russian version](docs/INSTALL.ru.md)). You must still provide your own Steam
+   copy of the game; the project does not distribute game data.
+2. **Build locally:** provide your own Steam game files and the required tools
+   and runtime components, then follow the
+   [English build guide](docs/BUILDING.md) or
+   [Russian build guide](docs/BUILDING.ru.md). The resulting package contains
+   game data and is for local personal testing only; do not upload or share it.
 
 ## 2. Target
 
@@ -99,18 +118,13 @@ obtained runtime components. See the detailed build guides in
 the tested GMLoaderNext patch/build, commands, verification, installation, and
 troubleshooting. The resulting private package must not be redistributed.
 
-## 5. Installing on KNULLI
+## 5. Installing
 
-1. Back up `<ports>/holygrail/saves/` if it already exists.
-2. Extract `holygrail-private.zip` **into the Ports folder**. The archive root
-   contains `HOLY GRAIL for DUMMIES.sh`, `port.json`, `gameinfo.xml` and one
-   `holygrail/` game folder, matching the PortMaster layout.
-3. Refresh the Ports list in EmulationStation.
-
-Expected disk use: ~500 MB unpacked (96 MB textures + 189 MB streamed data +
-22 MB data file + ~201 MB port archive with music aliases + runner/plugin).
-The music aliases duplicate the external OGGs; that is the price of the current
-runner's AAsset implementation.
+Use the separate [installation guide](docs/INSTALL.md) or
+[Russian installation guide](docs/INSTALL.ru.md). A private package built by
+`build_private.py` contains purchased game data and must stay private. Its
+expected disk use is about 500 MB unpacked. Music aliases duplicate the external
+OGGs; that is required by the currently verified runner's AAsset implementation.
 
 ## 6. Controls
 

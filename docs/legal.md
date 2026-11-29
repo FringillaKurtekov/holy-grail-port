@@ -1,7 +1,9 @@
 # Licensing and distribution
 
-This project mixes four different kinds of material. They have different rules,
-and only one combination may be published.
+This project mixes materials with different distribution terms. The source-only
+ZIP contains no runtime binaries. Separate GitHub Release assets are intended to
+carry non-game runtime components; game data remains user-supplied and is built
+into a local private package.
 
 ## 1. The game (proprietary)
 
@@ -35,24 +37,54 @@ source package deliberately requires the user to provide their own game files.
 ## 2. The GameMaker runtime (`libyoyo.so`)
 
 * The GameMaker runtime is proprietary YoYo Games software.
-* This project does not redistribute `libyoyo.so`, a ready-to-run `.port`, or
-  any GameMaker runtime binary. Confirm the current GameMaker runtime terms
-  before distributing any build that contains one.
+* The [Free](https://gamemaker.io/en/legal/gamemaker-runtime-licence-free) and
+  [Professional](https://gamemaker.io/en/legal/gamemaker-runtime-licence-professional)
+  runtime terms describe distribution of the runtime in executable form only
+  as an "integrated and inseparable part" of content.
+* The [PortMaster GameMaker guide](https://portmaster.games/contribute/porting/engines/gamemaker-studio/)
+  describes bundling runtime and user-provided game data inside `.port` as its
+  good-faith packaging approach. This project follows that established
+  community convention: the separate runtime asset ZIP is a build input, and
+  each user locally builds the final `.port` containing their own game data and
+  the runtime. No game data is included in the runtime asset ZIP.
+* This is not written clearance from Opera/YoYo Games or a legal ruling. The
+  intended Release asset ZIP is not itself integrated game content; it is a
+  build input. The final local `.port` combines the runtime with that user's
+  content, following the PortMaster convention. The terms' integration
+  condition still applies to each distributed package.
 
 ## 3. Third-party components used to build or run the private package
 
 | Component | Licence | Role | Redistributable? |
 | --- | --- | --- | --- |
 | GMLoaderNext patches in `patches/` | GPL-2.0 (upstream project license) | AAsset stream, seek, and portable-music changes | patch files only; retain upstream attribution and GPL notice; no binary included |
-| `libgmlvideo-ffmpeg.so` (FFmpeg-based plugin) | **Exact plugin build/licence not independently verified** | private-test MP4 cutscenes | not included in Git or public source archive; do not redistribute without verifying its exact licence |
+| `libgmlvideo-ffmpeg.so` | plugin notice identifies static FFmpeg 4.4.5 under LGPL-2.1-or-later; the tested 4,168,600-byte artifact matches the PortMaster Deltarune plugin by recorded SHA-256 | MP4 cutscenes | package with FFmpeg notices/license and corresponding source/build information; see below |
 | `astcenc` | Apache-2.0 | build-host texture compression | not shipped |
 | UndertaleModTool / UndertaleModCli | GPLv3 | build-host data patching | not shipped |
 | gptokeyb | GPLv2 | provided by PortMaster on device | not shipped |
 | PortMaster scripts (`control.txt`, `funcs.txt`) | MIT | loaded from the user's PortMaster install | not shipped |
 
-The private test archive contains third-party binaries. It is ignored by Git
-and must not be published from this project. Do not infer that a binary is
-redistributable from its presence in a local test build.
+The private game package contains owner-supplied game data and must not be
+published. Runtime-only Release assets are assembled separately by
+`scripts/build_runtime_assets.py`; its allowlisted contents exclude game data.
+
+### FFmpeg plugin source and notices
+
+The matching PortMaster plugin bundle identifies FFmpeg n4.4.5, statically
+linked under LGPL 2.1 or later, and provides `FFmpeg.LICENSE` and
+`FFmpeg.README`. The plugin implementation and Makefile are in the pinned
+[GMLoaderNext source](https://github.com/JeodC/gmloader-next/tree/02ef2c15f8bb6b05cbc7c8375a7bacc6a073697c/plugins/video-ffmpeg);
+the FFmpeg source is available from
+[ffmpeg.org](https://ffmpeg.org/releases/ffmpeg-4.4.5.tar.xz). Runtime asset
+bundles include the license and build notice, and record these source URLs in
+their manifest. Preserve the matching source, exact configure/build recipe,
+plugin source, and applicable notices when redistributing the statically linked
+plugin. The exact build recipe and complete relinking-materials set for the
+matching binary have not yet been independently verified; the asset builder
+only copies supplied notices and does not certify LGPL compliance. FFmpeg's own
+[compliance guidance](https://ffmpeg.org/legal.html) describes the obligations;
+a source link must point to the exact version and materials corresponding to
+the binary.
 
 ## 4. This project's own material
 
@@ -73,7 +105,8 @@ excluded material.
 | Archive | Contents | May be shared? |
 | --- | --- | --- |
 | `dist/public/holygrail.zip` | launcher, config, gptk, instructions, MIT notice, `port.json`, `gameinfo.xml` | source-only; review applicable notices before redistribution |
-| `dist/private/holygrail-private.zip` | the above plus `game.droid`, `libyoyo.so`, GMLoaderNext and its guest libs, FFmpeg plugin, `options.ini`, game audio/video/JSON, ASTC textures | **no** — personal use only |
+| `dist/runtime/holygrail-runtime-assets.zip` | GMLoaderNext, `libyoyo.so`, guest libraries, FFmpeg plugin, manifest and notices; no game data | intended as a PortMaster runtime/build asset bundle; see runtime terms above |
+| `dist/private/holygrail-private.zip` | local final package including `game.droid`, `libyoyo.so`, game audio/video/JSON and derived textures | **no** — contains user-supplied game data; personal local use only |
 
 `scripts/build_public.py` uses an explicit file allowlist and refuses symlinks,
 oversized files, and known binary/game extensions. This is a packaging guard,
@@ -83,7 +116,7 @@ not a substitute for reviewing the complete Git tree and history.
 
 * Game: Контора Оптимистов / doctor_hummer, published by Emotional Bytes.
 * GMLoaderNext: JohnnyonFlame, JeodC and contributors (GPLv2).
-* FFmpeg: FFmpeg upstream is LGPL v2.1+; this does not establish the licence of the private plugin build.
+* FFmpeg: FFmpeg 4.4.5 under LGPL v2.1+ in the matching PortMaster video-plugin build; retain the matching source and notices.
 * UndertaleModTool: the Underminers team (GPLv3).
 * astc-encoder: Arm Limited (Apache-2.0).
 * PortMaster: the PortMaster crew (MIT for scripts).

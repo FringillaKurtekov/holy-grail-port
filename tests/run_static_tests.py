@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Static checks for the HOLY GRAIL port. No handheld required."""
+import argparse
 import hashlib
 import json
 import os
@@ -219,6 +220,43 @@ def test_absolute_zip_writer():
     return "absolute leading slash retained in stored ZIP entry"
 
 
+def test_runtime_release_assets():
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import build_runtime_assets
+
+    with tempfile.TemporaryDirectory(prefix="grail-runtime-test-") as td:
+        guest = os.path.join(td, "guest")
+        os.makedirs(guest)
+        paths = {}
+        for name in ("runner", "libyoyo.so", "video.so", "ffmpeg-license",
+                     "ffmpeg-readme"):
+            path = os.path.join(td, name)
+            with open(path, "wb") as f:
+                f.write(("fixture-" + name).encode("ascii"))
+            paths[name] = path
+        for name in build_runtime_assets.GUEST_LIBS:
+            with open(os.path.join(guest, name), "wb") as f:
+                f.write(("fixture-" + name).encode("ascii"))
+        archive = build_runtime_assets.create_archive(argparse.Namespace(
+            runner=paths["runner"], libyoyo=paths["libyoyo.so"],
+            guest_libs=guest, video_plugin=paths["video.so"],
+            ffmpeg_license=paths["ffmpeg-license"],
+            ffmpeg_readme=paths["ffmpeg-readme"], out=td,
+            name="runtime.zip"))
+        with zipfile.ZipFile(archive) as z:
+            names = set(z.namelist())
+            assert "runtime/lib/arm64-v8a/libyoyo.so" in names
+            assert "runtime/libs.aarch64/libgmlvideo-ffmpeg.so" in names
+            assert "licenses/FFmpeg.LICENSE" in names
+            assert "licenses/GMLoaderNext-GPL-2.0.txt" in names
+            assert not any(n.lower().endswith((".port", ".droid", ".win", ".ogg", ".mp4", ".pvr"))
+                           for n in names), "game-specific data leaked to runtime assets"
+            manifest = json.loads(z.read("RUNTIME-MANIFEST.json"))
+            assert manifest["contains_game_data"] is False
+            assert z.testzip() is None
+    return "runtime bundle contains selected binaries/notices, no game payload"
+
+
 def test_portable_music_build_mode():
     source = text(os.path.join(ROOT, "scripts", "build_private.py"))
     patch = text(os.path.join(ROOT, "patches", "gmloader-aasset-portable-music.patch"))
@@ -334,15 +372,16 @@ def test_public_zip():
 
 
 def test_docs():
-    for rel in ("README.md", "tests/test-report.md",
+    for rel in ("README.md", "README.ru.md", "tests/test-report.md",
+                 "scripts/build_runtime_assets.py",
                  "docs/compatibility.md", "docs/legal.md", "docs/BUILDING.md",
-                 "docs/BUILDING.ru.md",
+                 "docs/BUILDING.ru.md", "docs/INSTALL.md", "docs/INSTALL.ru.md",
                  "docs/PUBLISHING.md",
                  "patches/README.md", "patches/COPYING.GPL-2.0"):
         path = os.path.join(ROOT, rel)
         assert os.path.isfile(path), "missing %s" % rel
         assert len(read(path)) > 400, "%s is too short" % rel
-    return "README, EN/RU build guides, report, compatibility and legal docs present"
+    return "EN/RU README, build/install guides, report, compatibility and legal docs present"
 
 
 def main():
@@ -357,6 +396,7 @@ def main():
         ("private zip", test_private_zip),
         ("port archive", test_port_archive),
         ("absolute zip writer", test_absolute_zip_writer),
+        ("runtime release assets", test_runtime_release_assets),
         ("portable music mode", test_portable_music_build_mode),
         ("splash reproducibility", test_splash_reproducible),
         ("manifest", test_manifest_hashes),

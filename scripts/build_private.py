@@ -96,7 +96,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--game", required=True, help="Steam game folder (read only)")
     ap.add_argument("--utmt", required=True, help="path to UndertaleModCli executable")
-    ap.add_argument("--wrapper", required=True, help="APK containing 2024.14.1 libyoyo.so")
+    runtime_input = ap.add_mutually_exclusive_group(required=True)
+    runtime_input.add_argument("--wrapper", help="APK containing 2024.14.1 libyoyo.so")
+    runtime_input.add_argument("--libyoyo", help="standalone ARM64 libyoyo.so from a runtime Release bundle")
     ap.add_argument("--runner", required=True, help="gmloadernext.aarch64")
     ap.add_argument("--video-plugin", required=True, help="libgmlvideo-ffmpeg.so")
     ap.add_argument("--guest-libs", default=os.path.join(ROOT, "local", "guest-libs"),
@@ -119,10 +121,13 @@ def main():
     args = ap.parse_args()
 
     for label, path in (("runner", args.runner), ("video plugin", args.video_plugin),
-                        ("astcenc", args.astcenc), ("wrapper APK", args.wrapper),
+                        ("astcenc", args.astcenc),
                         ("options.ini", OPTIONS_INI), ("shell patch", SHELL_PATCH)):
         if not os.path.isfile(path):
             sys.exit("Missing %s: %s" % (label, path))
+    runtime_file = args.wrapper or args.libyoyo
+    if not os.path.isfile(runtime_file):
+        sys.exit("GameMaker runtime input not found: %s" % runtime_file)
     if not os.path.isfile(args.utmt):
         sys.exit("UndertaleModCli not found: %s" % args.utmt)
     for name in GUEST_LIBS:
@@ -186,12 +191,17 @@ def main():
     libdir = os.path.join(work, "lib", "arm64-v8a")
     os.makedirs(libdir)
     libyoyo = os.path.join(libdir, "libyoyo.so")
-    with zipfile.ZipFile(args.wrapper) as z:
-        names = [n for n in z.namelist() if n.endswith("libyoyo.so")]
-        if not names:
-            sys.exit("Wrapper APK has no libyoyo.so")
-        with z.open(names[0]) as src, open(libyoyo, "wb") as dst:
-            shutil.copyfileobj(src, dst)
+    if args.libyoyo:
+        shutil.copy2(args.libyoyo, libyoyo)
+    else:
+        with zipfile.ZipFile(args.wrapper) as z:
+            names = [n for n in z.namelist()
+                     if n.endswith("/lib/arm64-v8a/libyoyo.so") or
+                     n == "lib/arm64-v8a/libyoyo.so"]
+            if not names:
+                sys.exit("Wrapper APK has no ARM64 libyoyo.so")
+            with z.open(names[0]) as src, open(libyoyo, "wb") as dst:
+                shutil.copyfileobj(src, dst)
     music_dir = os.path.join(game, "data", "music")
     music_files = sorted(glob.glob(os.path.join(music_dir, "*.ogg")))
     if not music_files:

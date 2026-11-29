@@ -38,16 +38,48 @@ The builder will not download them.
 | --- | --- | --- |
 | Game install | Your own Steam install, App ID `4435720`, tested build `26355069` | `data.win`, language JSON, music, videos |
 | [UndertaleModCli](https://github.com/UnderminersTeam/UndertaleModTool/releases) | Version `0.9.2.0` was used; executable on the build host | Applying the included GameMaker data scripts |
-| [Android GameMaker wrapper APK](https://github.com/Fraxinus88/GMloader-ports) | GameMaker `2024.14.x`; tested with `2024.14.1` and ARM64 `libyoyo.so` | Runtime embedded in the private port archive |
+| GameMaker Android runtime | ARM64 `libyoyo.so` for `2024.14.x` (tested `2024.14.1`); provide either the wrapper APK or the extracted `.so` from a Release asset | Runtime embedded in the local game package |
 | GMLoaderNext runner | ARM64 build compatible with the wrapper; preferably built with the AAsset stream patch below | Loads the Android runner on the device |
 | GMLoaderNext guest libraries | `libm.so`, `libc++_shared.so`, `libcompiler_rt.so` from its `lib/arm64-v8a` redist directory | Android compatibility layer |
 | PortMaster FFmpeg video plugin | `libgmlvideo-ffmpeg.so`, compatible with the runner/device | MP4 cutscenes |
 | `astcenc` | Executable for the build host | Compresses the game's texture pages to ASTC |
 
-The exact FFmpeg plugin build and its licence have not been independently
-verified. It is not included in this repository or the source ZIP. Do not
-redistribute it or a package containing it unless you have checked the terms
-that apply to that exact build.
+The tested plugin is byte-for-byte matched by SHA-256 to the 4,168,600-byte
+PortMaster Deltarune plugin. Its accompanying notice identifies FFmpeg 4.4.5,
+statically linked under LGPL-2.1-or-later; the runtime asset bundle includes the
+FFmpeg licence and build notice. Follow those notices and keep the corresponding
+source/build information with any binary Release. See [`legal.md`](legal.md).
+
+### Assemble the runtime-only Release asset
+
+This creates a ZIP with selected runtime binaries and notices, but no Steam game
+data and no `holygrail.port`. Extract `libyoyo.so` from a matching wrapper APK if
+you have one:
+
+```bash
+unzip -p "/path/to/2024.14.x-wrapper.apk" lib/arm64-v8a/libyoyo.so \
+  > local/libyoyo.so
+```
+
+Obtain the matching `FFmpeg.LICENSE` and `FFmpeg.README` notices from the
+[PortMaster Deltarune runtime notices](https://github.com/PortsMaster/PortMaster-New/tree/main/ports/deltarune/deltarune/license),
+then package the artifacts:
+
+```bash
+python3 scripts/build_runtime_assets.py \
+  --runner "$RUNNER" \
+  --libyoyo "$ROOT/local/libyoyo.so" \
+  --guest-libs "$GUEST_LIBS" \
+  --video-plugin "$VIDEO_PLUGIN" \
+  --ffmpeg-license "/path/to/FFmpeg.LICENSE" \
+  --ffmpeg-readme "/path/to/FFmpeg.README" \
+  --out "$ROOT/dist/runtime"
+```
+
+The resulting `holygrail-runtime-assets.zip` is a build input for other users;
+it is not a playable port. Review its `RUNTIME-MANIFEST.json` and notices before
+attaching it to a GitHub Release. Keep the game-specific package local to each
+user.
 
 ### Check the game install
 
@@ -156,7 +188,7 @@ Set the variables to your own locations:
 ROOT="$PWD"
 GAME="/path/to/HOLY GRAIL for DUMMIES"
 UTMT="/path/to/UndertaleModCli"
-WRAPPER="/path/to/2024.14.x-wrapper.apk"
+LIBYOYO="$ROOT/dist/runtime/runtime/lib/arm64-v8a/libyoyo.so"
 RUNNER="$ROOT/local/tool-src/gmloader-next/build/aarch64-linux-gnu/gmloader/gmloadernext.aarch64"
 GUEST_LIBS="$ROOT/local/tool-src/gmloader-next/lib/arm64-v8a"
 VIDEO_PLUGIN="/path/to/libgmlvideo-ffmpeg.so"
@@ -171,7 +203,7 @@ Run the private builder:
 python3 scripts/build_private.py \
   --game "$GAME" \
   --utmt "$UTMT" \
-  --wrapper "$WRAPPER" \
+  --libyoyo "$LIBYOYO" \
   --runner "$RUNNER" \
   --guest-libs "$GUEST_LIBS" \
   --video-plugin "$VIDEO_PLUGIN" \
@@ -182,7 +214,9 @@ python3 scripts/build_private.py \
   --stage "$STAGE"
 ```
 
-`--stage` must name a directory that does not already exist. The script refuses
+Pass either `--libyoyo` (standalone runtime from the Release bundle) or
+`--wrapper` (an APK from which the builder extracts `libyoyo.so`). `--stage`
+must name a directory that does not already exist. The script refuses
 to overwrite it; choose a new timestamped path for each build. The builder reads
 the Steam install without modifying it, creates temporary texture/data outputs,
 and writes:

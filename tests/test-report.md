@@ -36,7 +36,8 @@ alias names and reproducibility of the generated splash.
 | manifest | PASS | runner, `.port`, `game.droid`, libyoyo hashes match `PRIVATE-MANIFEST.json` |
 | pvr headers | PASS | 25 ASTC PVR files, PVR v3, format `0x1B` |
 | public zip | PASS | 8 allowlisted files, no binaries/game data |
-| docs | PASS | README, EN/RU build guides, report, compatibility and legal docs present |
+| docs | PASS | EN/RU README, build/install guides, runtime-release builder, report, compatibility and legal docs present |
+| runtime Release assets | PASS | runtime-only archive allowlist and no-game-data guard checked with fixtures |
 
 Run command (from the project root on a Python 3 host):
 

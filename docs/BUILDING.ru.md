@@ -41,15 +41,47 @@ cd holy-grail-port
 | --- | --- | --- |
 | Установленная игра | Ваша копия Steam, App ID `4435720`; проверенная сборка `26355069` | `data.win`, языковые JSON, музыка и видео |
 | [UndertaleModCli](https://github.com/UnderminersTeam/UndertaleModTool/releases) | Использовалась версия `0.9.2.0`; исполняемый файл для хоста сборки | Применение скриптов изменения данных GameMaker |
-| [Android APK-обёртка GameMaker](https://github.com/Fraxinus88/GMloader-ports) | GameMaker `2024.14.x`; проверена версия `2024.14.1` с ARM64 `libyoyo.so` | Runtime, помещаемый в приватный архив порта |
+| Runtime GameMaker для Android | ARM64 `libyoyo.so` версии `2024.14.x` (проверена `2024.14.1`); APK-обёртка или извлечённая библиотека из Release | Runtime в локальном игровом пакете |
 | GMLoaderNext runner | ARM64-сборка, совместимая с обёрткой; рекомендуется собрать с патчем AAsset stream ниже | Запускает Android runner на устройстве |
 | Библиотеки GMLoaderNext | `libm.so`, `libc++_shared.so`, `libcompiler_rt.so` из каталога `lib/arm64-v8a` | Слой совместимости Android |
 | Видеоплагин FFmpeg для PortMaster | `libgmlvideo-ffmpeg.so`, совместимый с runner и устройством | Воспроизведение MP4-сцен |
 | `astcenc` | Исполняемый файл для хоста сборки | Сжатие текстур игры в ASTC |
 
-Точная сборка FFmpeg-плагина и её лицензия независимо не проверялись. Плагина
-нет в репозитории и публичном ZIP. Не распространяйте его или пакет с ним, пока
-не проверите условия именно этой сборки.
+Проверенный плагин совпадает по SHA-256 и размеру (4 168 600 байт) с плагином
+PortMaster для Deltarune. Сопроводительное уведомление указывает FFmpeg 4.4.5,
+статическую линковку и LGPL-2.1-or-later. Архив runtime-компонентов включает
+лицензию и уведомление о сборке; перед публикацией бинарника также обеспечьте
+соответствующие исходники и материалы для перелинковки. См. [`legal.md`](legal.md).
+
+### Сборка Release-архива только с runtime
+
+Скрипт создаёт ZIP с выбранными бинарниками и уведомлениями, без файлов Steam и
+`holygrail.port`. При наличии извлеките `libyoyo.so` из подходящей APK-обёртки:
+
+```bash
+unzip -p "/path/to/2024.14.x-wrapper.apk" lib/arm64-v8a/libyoyo.so \
+  > local/libyoyo.so
+```
+
+Получите соответствующие файлу плагина `FFmpeg.LICENSE` и `FFmpeg.README` из
+[уведомлений PortMaster Deltarune](https://github.com/PortsMaster/PortMaster-New/tree/main/ports/deltarune/deltarune/license)
+и соберите архив:
+
+```bash
+python3 scripts/build_runtime_assets.py \
+  --runner "$RUNNER" \
+  --libyoyo "$ROOT/local/libyoyo.so" \
+  --guest-libs "$GUEST_LIBS" \
+  --video-plugin "$VIDEO_PLUGIN" \
+  --ffmpeg-license "/path/to/FFmpeg.LICENSE" \
+  --ffmpeg-readme "/path/to/FFmpeg.README" \
+  --out "$ROOT/dist/runtime"
+```
+
+`holygrail-runtime-assets.zip` не является готовым портом. Проверьте его
+`RUNTIME-MANIFEST.json`, уведомления, полные исходники и рецепт сборки перед
+публикацией. Скрипт копирует указанные уведомления, но сам не проверяет полноту
+материалов для выполнения LGPL.
 
 ### Проверьте файлы игры
 
@@ -161,7 +193,7 @@ Windows-библиотеке Steam может выглядеть так:
 ROOT="$PWD"
 GAME="/path/to/HOLY GRAIL for DUMMIES"
 UTMT="/path/to/UndertaleModCli"
-WRAPPER="/path/to/2024.14.x-wrapper.apk"
+LIBYOYO="$ROOT/dist/runtime/runtime/lib/arm64-v8a/libyoyo.so"
 RUNNER="$ROOT/local/tool-src/gmloader-next/build/aarch64-linux-gnu/gmloader/gmloadernext.aarch64"
 GUEST_LIBS="$ROOT/local/tool-src/gmloader-next/lib/arm64-v8a"
 VIDEO_PLUGIN="/path/to/libgmlvideo-ffmpeg.so"
@@ -176,7 +208,7 @@ STAGE="$ROOT/local/stage-built-$(date +%Y%m%d-%H%M%S)"
 python3 scripts/build_private.py \
   --game "$GAME" \
   --utmt "$UTMT" \
-  --wrapper "$WRAPPER" \
+  --libyoyo "$LIBYOYO" \
   --runner "$RUNNER" \
   --guest-libs "$GUEST_LIBS" \
   --video-plugin "$VIDEO_PLUGIN" \
@@ -187,7 +219,8 @@ python3 scripts/build_private.py \
   --stage "$STAGE"
 ```
 
-Параметр `--stage` должен указывать на ещё не существующий каталог. Скрипт
+Вместо `--libyoyo` можно передать `--wrapper` с APK, из которой сборщик извлечёт
+`libyoyo.so`. Параметр `--stage` должен указывать на ещё не существующий каталог. Скрипт
 откажется перезаписывать существующий; для каждой сборки задавайте новый путь с
 временной меткой. Сборщик читает установку Steam, не изменяя её, создаёт
 временные файлы данных и текстур и записывает:
