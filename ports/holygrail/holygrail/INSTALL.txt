@@ -1,21 +1,40 @@
 FILES NEEDED: your own Steam copy (App ID 4435720, Windows build 26355069).
+This PortMaster package does not include or download game files.
 
-1. Install this port with PortMaster.
-2. Copy the contents of the game's Steam install folder into:
+1. If ports/holygrail/ already exists, rename it as a backup before installing.
+   Do not extract over an old setup: its .setup-complete marker may skip setup.
+2. Extract the contents of the PortMaster ZIP directly into the ports/ folder.
+   Expected paths:
 
-     ports/holygrail/gamedata/
+     ports/HOLY GRAIL for DUMMIES.sh
+     ports/holygrail/first_run.sh
+     ports/holygrail/gamedata/README.txt
 
-   The folder must contain data.win and the game's data/ directory (including
-   en.json, ru.json, story_en.mp4, story_ru.mp4 and music/*.ogg).
-3. Launch the port. PortMaster will show a first-run setup screen and prepare
-   the game on the device. On RG40XX-V / KNULLI, the measured first-run setup
-   took about five minutes. The original files in gamedata/ are not modified.
-4. After setup, launch the game normally. Setup output and errors are recorded
-   in holygrail/log.txt.
+   Do not create ports/holygrail/holygrail/ by extracting one level too deep.
+3. From your Windows Steam game folder, copy the CONTENTS (not the parent game
+   folder) into ports/holygrail/gamedata/. Check that these files exist:
 
-If setup fails, check that you copied the Windows Steam build and that all
-required files are present. Do not delete gamedata/ until the converted game
-has launched successfully.
+     ports/holygrail/gamedata/data.win
+     ports/holygrail/gamedata/data/en.json
+     ports/holygrail/gamedata/data/ru.json
+     ports/holygrail/gamedata/data/video/story_en.mp4
+     ports/holygrail/gamedata/data/video/story_ru.mp4
+     ports/holygrail/gamedata/data/music/*.ogg
 
-Save files are written to holygrail/saves/. Back that folder up before
-reinstalling or updating the port.
+4. Launch from EmulationStation/PortMaster. The first-run patcher validates the
+   files, converts game data and textures, and creates holygrail.port on-device.
+   On RG40XX-V / KNULLI this took about five minutes. Keep the device powered and
+   do not close the patcher while it works. Original files in gamedata/ remain
+   unchanged. After setup, the game starts; later launches skip conversion.
+5. Check holygrail/log.txt if setup or launch fails. Refresh the Ports list or
+   restart EmulationStation if the launcher is not visible.
+
+Do not copy an old holygrail.port, .setup-complete, saves/data/, or
+saves/textures/ into a fresh install. They are outputs from the old setup.
+Save slots are files such as settings.sav and grail1.sav in holygrail/saves/;
+back up the old saves/ folder. To restore progress, copy only root-level *.sav
+files into the new saves/ folder, not data/ or textures/.
+
+Do not delete gamedata/ until the game has launched successfully. The first-run
+package has been tested on RG40XX-V / KNULLI; graphics and music were confirmed,
+but broader gameplay and save/reload coverage remains open.
