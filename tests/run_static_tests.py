@@ -335,12 +335,14 @@ def test_public_zip():
 
 def test_docs():
     for rel in ("README.md", "tests/test-report.md",
-                "docs/compatibility.md", "docs/legal.md", "docs/PUBLISHING.md",
-                "patches/README.md", "patches/COPYING.GPL-2.0"):
+                 "docs/compatibility.md", "docs/legal.md", "docs/BUILDING.md",
+                 "docs/BUILDING.ru.md",
+                 "docs/PUBLISHING.md",
+                 "patches/README.md", "patches/COPYING.GPL-2.0"):
         path = os.path.join(ROOT, rel)
         assert os.path.isfile(path), "missing %s" % rel
         assert len(read(path)) > 400, "%s is too short" % rel
-    return "README, report, compatibility and legal docs present"
+    return "README, EN/RU build guides, report, compatibility and legal docs present"
 
 
 def main():

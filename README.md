@@ -32,6 +32,7 @@ and not an ARM translation layer.
 | `tests/run_static_tests.py` | checks that do not need the handheld |
 | `tests/test-report.md` | results and the hardware test plan |
 | `docs/compatibility.md` | component/device compatibility matrix |
+| `docs/BUILDING.md` / `docs/BUILDING.ru.md` | private build, verification, and install guide (EN/RU) |
 | `docs/legal.md` | what may and may not be distributed |
 | `docs/PUBLISHING.md` | source-only publication checklist |
 | `patches/` | experimental GPL-2.0 GMLoaderNext patch and provenance |
@@ -92,53 +93,11 @@ Why the data lives outside `game.droid`:
 
 ## 4. Building the private test package
 
-Requirements:
-
-* a PC that owns the game (Steam App ID 4435720, build 26355069);
-* Python 3;
-* [UndertaleModCli](https://github.com/UnderminersTeam/UndertaleModTool/releases)
-  (0.9.2.0 was used);
-* GMLoaderNext `aarch64` build and an Android 2024.14.x GameMaker wrapper
-  (`libyoyo.so`), e.g. from the
-  [GMloader-ports wrappers](https://github.com/Fraxinus88/GMloader-ports);
-* the three guest libraries from GMLoaderNext's `lib/arm64-v8a` redist folder
-  (`libm.so`, `libc++_shared.so`, `libcompiler_rt.so`), passed as
-  `--guest-libs`;
-* the FFmpeg video plugin `libgmlvideo-ffmpeg.so` from a current PortMaster
-  GameMaker port;
-* `astcenc` from the
-  [ARM astc-encoder releases](https://github.com/ARM-software/astc-encoder/releases).
-
-```bash
-python3 scripts/build_private.py \
-  --game "/path/to/HOLY GRAIL for DUMMIES" \
-  --utmt /path/to/UndertaleModCli \
-  --wrapper /path/to/2024.14.x-wrapper.apk \
-  --runner /path/to/gmloadernext.aarch64 \
-  --guest-libs /path/to/gmloader-next/lib/arm64-v8a \
-  --video-plugin /path/to/libgmlvideo-ffmpeg.so \
-  --astcenc /path/to/astcenc \
-  --device-gamedir /userdata/roms/ports/holygrail
-```
-
-The build runs two UndertaleModTool passes that matter for the runner:
-
-1. `adapt.csx` forces fullscreen and disables the desktop window-restore path.
-2. `remove_shell_extension.csx` removes the Windows-only
-   `execute_shell_simple_ext` extension/function. GMLoaderNext resolves
-   extension declarations at load time even when the GML never calls them.
-3. `make_splash.py` creates the original title card using only the Python
-   standard library; the builder stores it as `assets/splash.png`.
-
-Output: `dist/private/holygrail-private.zip`. It is larger than the earlier
-package because the 173 MB of external OGGs are also mirrored as absolute-path
-entries inside `holygrail.port` for the runner. The original Steam installation
-is only read, never modified.
-
-The build is reproducible and guarded: `data.win` is hashed against
-`7e263f0f334ab15777ee5a2cb9338bb106642b47f8f6419afb32fe2b96785a48`. A different
-build prints a warning and should be re-analysed. Use
-`--no-music-aliases` only for a knowingly silent build.
+The runnable port must be built locally from your own game files and separately
+obtained runtime components. See the detailed build guides in
+[English](docs/BUILDING.md) and [Russian](docs/BUILDING.ru.md) for prerequisites,
+the tested GMLoaderNext patch/build, commands, verification, installation, and
+troubleshooting. The resulting private package must not be redistributed.
 
 ## 5. Installing on KNULLI
 
