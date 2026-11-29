@@ -1,0 +1,46 @@
+EXPERIMENTAL - THIS SOURCE PACKAGE CANNOT LAUNCH BY ITSELF.
+
+It contains no game data and no GameMaker runtime, because neither may be
+redistributed. It is published as a source-only launcher and configuration
+example; it cannot produce a runnable port without the required external files.
+
+Status: hardware-tested on an Anbernic RG40XX H running KNULLI (2026-11-14).
+Boot, display, intro video, gameplay, native controller input, music/SFX,
+saves, save reload and clean exit were verified. See tests/test-report.md.
+
+To create a running PRIVATE test build on a Linux/WSL PC:
+
+  1. Own the game on Steam (App ID 4435720) and install it on the PC.
+  2. Obtain an Android GameMaker 2024.14.x runner wrapper (libyoyo.so),
+     GMLoaderNext for aarch64, its lib/arm64-v8a guest libraries
+     (libm.so, libc++_shared.so, libcompiler_rt.so), and the PortMaster
+     FFmpeg video plugin. These are runtime components, not game files.
+  3. From the project root run:
+
+       python3 scripts/build_private.py \
+         --game "/path/to/HOLY GRAIL for DUMMIES" \
+         --utmt /path/to/UndertaleModCli \
+         --wrapper /path/to/runner-wrapper.apk \
+         --runner /path/to/gmloadernext.aarch64 \
+         --guest-libs /path/to/gmloader-next/lib/arm64-v8a \
+         --video-plugin /path/to/libgmlvideo-ffmpeg.so \
+         --astcenc /path/to/astcenc \
+         --device-gamedir /userdata/roms/ports/holygrail
+
+     The private build mirrors data/music/*.ogg inside holygrail.port under the
+     absolute device install path. The current GMLoaderNext AAsset shim only
+     reads inside the .port, so music is silent without those aliases. If you
+     install under a different path, pass the matching --device-gamedir.
+
+  4. Extract dist/private/holygrail-private.zip INTO the ports folder, so that
+     <ports>/holygrail/HOLY GRAIL for DUMMIES.sh exists.
+
+  5. Launch from EmulationStation/PortMaster. The launcher exports
+     XDG_RUNTIME_DIR=/var/run if it is unset; SDL audio needs it to reach
+     PipeWire through ALSA.
+
+Never publish holygrail.port, saves/data, saves/textures or the private ZIP:
+they contain purchased game content.
+
+Save files are written to holygrail/saves/. Back that folder up before
+replacing the port.

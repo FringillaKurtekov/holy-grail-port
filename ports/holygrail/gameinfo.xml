@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./HOLY GRAIL for DUMMIES.sh</path>
+    <name>HOLY GRAIL for DUMMIES (experimental)</name>
+    <desc>ARM64 GameMaker port, hardware-tested on Anbernic RG40XX H / KNULLI. Requires original purchased game data and a locally built private archive.</desc>
+    <releasedate>20260508T000000</releasedate>
+    <developer>Контора Оптимистов, doctor_hummer</developer>
+    <publisher>Emotional Bytes</publisher>
+    <genre>Action / Platformer</genre>
+  </game>
+</gameList>

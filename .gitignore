@@ -1,0 +1,43 @@
+# Owner-specific game files, derived assets, test builds, and private archives.
+/local/
+/dist/
+/analysis/game-analysis.md
+
+# Python and local development environments.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local credentials/configuration and generated diagnostics.
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+*.bak
+*.bak-*
+
+# Game data, proprietary runtime files, and generated port binaries. Keep these
+# out even if accidentally copied outside local/ or dist/.
+*.win
+*.droid
+*.pvr
+*.png
+*.port
+*.ogg
+*.mp4
+*.wav
+*.sav
+*.bin
+*.apk
+*.so
+*.dll
+*.exe
+*.aarch64
+
+# Editor / OS noise.
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

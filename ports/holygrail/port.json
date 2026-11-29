@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "name": "holygrail.zip",
+  "items": ["HOLY GRAIL for DUMMIES.sh", "holygrail"],
+  "items_opt": [],
+  "attr": {
+    "title": "HOLY GRAIL for DUMMIES (experimental)",
+    "desc": "Experimental ARM64 GameMaker port. Hardware-tested on Anbernic RG40XX H / KNULLI (2026-11-14): boot, menu, video, gameplay, audio, saves and clean exit.",
+    "inst": "Source-only package: it cannot launch by itself. It needs game data you own plus a locally built private runner archive. See holygrail/INSTALL.txt and the project README.",
+    "genres": ["action", "platformer"],
+    "porter": ["Nikita (Fringilla) Kurtekov"],
+    "image": {},
+    "rtr": false,
+    "runtime": [],
+    "reqs": [],
+    "arch": ["aarch64"]
+  }
+}

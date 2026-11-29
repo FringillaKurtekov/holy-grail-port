@@ -1,0 +1,36 @@
+--- a/thunks/zlib/zlib.cpp
++++ b/thunks/zlib/zlib.cpp
+@@ -5,6 +5,7 @@
+ #include <mutex>
+ 
+ #include <stdio.h>
++#include <string>
+ #include <string.h>
+ 
+ #include "platform.h"
+@@ -94,6 +95,25 @@
+     fs::path filename_restored = fs::path("assets") / filename;
+     if ((asset->index = zip_name_locate(asset->mgr->apk, filename_restored.c_str(), ZIP_FL_NOCASE)) == -1)
+     {
++        // Modified by Nikita (Fringilla) Kurtekov on 2026-11-28: resolve the
++        // game's streamed music paths without embedding a device-specific root.
++        // Resolve GameMaker's absolute streamed-music path independent of the
++        // firmware-specific PortMaster install root. Only direct children of
++        // saves/data/music are accepted by this fallback.
++        static const char marker[] = "/saves/data/music/";
++        const char *music_path = filename ? strstr(filename, marker) : NULL;
++        if (filename && filename[0] == '/' && music_path)
++        {
++            music_path += sizeof(marker) - 1;
++            if (*music_path && !strchr(music_path, '/'))
++            {
++                std::string portable_name = std::string("saves/data/music/") + music_path;
++                asset->index = zip_name_locate(asset->mgr->apk, portable_name.c_str(), ZIP_FL_NOCASE);
++            }
++        }
++    }
++    if (asset->index == -1)
++    {
+         fatal_error("[AAsset] Cannot locate %s in AAsset archive.\n", filename_restored.c_str());
+         free(asset);
+         return NULL;

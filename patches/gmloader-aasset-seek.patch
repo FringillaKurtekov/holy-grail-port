@@ -1,0 +1,32 @@
+--- a/thunks/zlib/zlib.cpp
++++ b/thunks/zlib/zlib.cpp
+@@ -164,13 +164,25 @@
+ ABI_ATTR off_t AAsset_seek_impl(void* asset_ptr, off_t offset, int whence)
+ {
++    // Modified by Nikita (Fringilla) Kurtekov on 2026-11-15: allow seeking
++    // streamed assets before their first read.
+     AAsset_impl* asset = (AAsset_impl*)asset_ptr;
+-    asset->persistent_read = true;
+-    
+-    if (!asset || !asset->file) {
+-        fatal_error("[AAsset] Cannot seek NULL asset.\n");
++    if (!asset) {
++        fatal_error("[AAsset] Cannot seek NULL asset handle.\n");
+         return -1;
+     }
+ 
++    // GameMaker's streaming decoder can seek an asset before its first read.
++    // Open the ZIP member here instead of treating the not-yet-open file as a
++    // failed asset merely because no read has opened the ZIP member yet.
++    if (!asset->file) {
++        asset->file = zip_fopen_index(asset->mgr->apk, asset->index, ZIP_FL_UNCHANGED);
++        if (!asset->file) {
++            fatal_error("[AAsset] Cannot open file for seek (index = %ld).\n", asset->index);
++            return -1;
++        }
++    }
++    asset->persistent_read = true;
++
+     if (zip_file_is_seekable(asset->file))
+     {
+         if (zip_fseek(asset->file, offset, whence) == -1)

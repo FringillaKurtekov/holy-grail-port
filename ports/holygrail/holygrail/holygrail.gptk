@@ -1,0 +1,15 @@
+# The game reads the controller natively, so buttons are deliberately NOT
+# mapped to keyboard keys here (that would duplicate every input).
+#
+# Default in-game gamepad bindings (rebindable in Options):
+#   A (gp_face1)      jump
+#   X (gp_face3)      attack
+#   R1 (gp_shoulderr) down-strike
+#   D-pad / stick     move
+#   Start             pause / back
+#
+# gptokeyb is still launched because it provides the PortMaster kill combo
+# (Select + Start). Select is otherwise unused by the game, so it also sends
+# Enter, which is the only keyboard key the game checks for "press Enter"
+# prompts.
+back = enter

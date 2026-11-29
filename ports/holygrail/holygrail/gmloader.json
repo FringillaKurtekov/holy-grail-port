@@ -1,0 +1,12 @@
+{
+  "save_dir": "saves",
+  "apk_path": "holygrail.port",
+  "show_cursor": false,
+  "disable_controller": false,
+  "disable_extensions": true,
+  "disable_joystick": false,
+  "disable_rumble": true,
+  "disable_texhack": false,
+  "force_platform": "os_windows",
+  "plugins": [{"path": "./libs.aarch64/libgmlvideo-ffmpeg.so"}]
+}
