@@ -17,15 +17,16 @@ Legend:
 | GameMaker runtime in data | 2024.14.1.0, bytecode 17 | Verified | UTMT metadata |
 | Build type | VM bytecode, not YYC | Verified | `Is YYC - False` |
 | Android runner wrapper | `libyoyo.so`, 2024.14.x, arm64-v8a | Verified on device | boot, menu, gameplay, audio |
-| GMLoaderNext | packaged build 2026-07-19; test-only candidate from `jeod-gmloader` `02ef2c1` | Baseline verified; candidate rendering smoke-tested | candidate selects GameMaker 2024.14 texture variant 4 and renders the menu correctly; not yet packaged or audio-regression-tested |
+| GMLoaderNext | ARM64 build from `jeod-gmloader` `02ef2c1` with AAsset stream and portable-music patches | **Verified on RG40XX-V / KNULLI** | texture variant 4 renders correctly; user confirmed graphics and music playback in the on-device first-run build |
 | Guest libs | `libm.so`, `libc++_shared.so`, `libcompiler_rt.so` | Verified on device | copied to `lib/arm64-v8a` |
 | Video plugin | `libgmlvideo-ffmpeg.so`, 4,168,600 bytes | Verified on device | intro MP4 played |
 | Texture compression | ASTC 4×4, PVR format `0x1B` | Verified on device | 25 PVR pages uploaded, no GL error |
+| First-run conversion on device | UndertaleModCli 0.9.2.0 + astcenc + Info-ZIP | **Verified on RG40XX-V / KNULLI** | 25 pages converted; ~340–365 MB UTMT RSS; about five minutes; user confirmed graphics and music; broader gameplay/save coverage remains open |
 | Display scaling | 480×256 logical, 4:3 preserved | Verified on device | screenshot 640×480, letterboxed, no stretch |
 | Controller input | native gamepad, rebindable | Verified on device (injected) | pad enumerated as `ANBERNIC-keys`; uinput events moved menu/player and jumped |
 | Save files | `settings.sav`, `grail1..3.sav`, `grail_global.sav` | Verified on device | 112-byte `grail1.sav` written, reloaded |
 | Audio | FMOD → SDL → ALSA → PipeWire | Verified on device | sink-input 22050 Hz, monitor peak 1401/RMS 328 |
-| Music streaming | OGG from `saves/data/music` + `.port` aliases | Extended test pending | baseline playback was audible but intermittent dropouts were reported; test-only candidate renders the menu and is undergoing user testing; Saracen scene not yet documented as passed |
+| Music streaming | Original OGG files copied to `saves/data/music/`, which GameMaker uses to resolve relative `data/music/` requests; archive fallback retained | **Verified by user on RG40XX-V / KNULLI** | music played after all 101 user-supplied tracks were populated in the save directory; see `tests/test-report.md` |
 | Loader splash | Original 640×480 pixel-art PNG | Verified on device | captured during boot; XOR fallback removed |
 | Steam features | stubbed, absent | Source-verified | `stubs_steam.cpp`, `disable_extensions` |
 | URL shell extension | removed | Verified on device | `execute_shell_simple_ext` patch; no load error |
@@ -35,8 +36,9 @@ Legend:
 | Target | Status | Notes |
 | --- | --- | --- |
 | Anbernic RG40XX H, KNULLI | **Verified PASS (2026-11-14; portable music 2026-11-28)** | H700, 1 GB RAM, 640×480; game flow, audio, saves, exit, revised splash, and portable-music smoke test verified |
+| Anbernic RG40XX-V, KNULLI | **First-run graphics and music verified by user (2026-11-29)** | H700, 1 GB RAM; on-device setup completed; broader gameplay/save coverage remains open |
 | Anbernic RG40XX H, muOS / stock | Untested | launcher requires PortMaster `control.txt` |
-| Other H700 devices (RG35XX H/Plus/SP, RG40XX V) | Untested | same SoC/GPU; use matching `--device-gamedir` aliases or the untested portable-music runner/build mode |
+| Other H700 devices (RG35XX H/Plus/SP) | Untested | same SoC/GPU; confirm firmware, ABI, and audio path individually |
 | 1 GB RAM devices | Verified with caution | tested RSS ~290–320 MB; OOM not observed, but headroom is limited |
 | 2 GB+ devices | Expected easier | could use ASTC 4×4 without concern |
 
@@ -49,7 +51,7 @@ Legend:
 | Keyboard | yes | not used (uinput only for tests) | — |
 | Controller | optional | required | Verified on device |
 | Rumble | — | disabled (`disable_rumble`) | by design |
-| Music streaming | OGG files | OGG from `saves/data/music` + absolute aliases in `.port` | Partial: audible baseline playback; intermittent issue and candidate regression testing remain |
+| Music streaming | OGG files | user OGGs in `saves/data/music` and relative entries in `.port` | Verified by user on RG40XX-V / KNULLI; baseline AAsset stream tests also pass |
 | MP4 cutscenes | Windows video | FFmpeg plugin | Verified on device (`story_en.mp4`) |
 | Russian / English | both | both | files shipped |
 | Save slots | 3 | 3 | Verified on device |
@@ -71,13 +73,11 @@ Legend:
    libraries it was built against.
 5. The runner's save directory is writable and resolves relative reads there;
    this is what makes `saves/data` and `saves/textures` work.
-6. Streamed music is reachable through the runner's AAsset shim. The verified
-   build mirrors each OGG under its absolute install path inside the `.port`
-   archive, so another install path requires a matching `--device-gamedir`.
-   The optional relative-path fallback in
-   `gmloader-aasset-portable-music.patch` is compiled, fixture-tested, and
-   smoke-tested on RG40XX H / KNULLI (2026-11-28); other devices remain
-   untested. It must be paired with `build_private.py --portable-music`.
+6. Streamed music is available at `saves/data/music/` for GameMaker's relative
+   `data/music/` filesystem lookup and in relative `.port` entries for AAsset
+   access. The launcher copies missing tracks from the user's original
+   `gamedata/` files. The portable-music runner fallback handles absolute AAsset
+   paths without a firmware-specific install root.
 7. `XDG_RUNTIME_DIR` points at `/var/run` so SDL's ALSA output can reach the
    PipeWire socket. PortMaster/ES normally provides it; the launcher also sets
    a fallback.

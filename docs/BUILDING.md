@@ -46,40 +46,56 @@ The builder will not download them.
 
 The tested plugin is byte-for-byte matched by SHA-256 to the 4,168,600-byte
 PortMaster Deltarune plugin. Its accompanying notice identifies FFmpeg 4.4.5,
-statically linked under LGPL-2.1-or-later; the runtime asset bundle includes the
-FFmpeg licence and build notice. Follow those notices and keep the corresponding
-source/build information with any binary Release. See [`legal.md`](legal.md).
+statically linked under LGPL-2.1-or-later. Include matching FFmpeg notices and
+provide the corresponding source/build information with a binary Release. See
+[`legal.md`](legal.md).
 
-### Assemble the runtime-only Release asset
+### Build the installable PortMaster package
 
-This creates a ZIP with selected runtime binaries and notices, but no Steam game
-data and no `holygrail.port`. Extract `libyoyo.so` from a matching wrapper APK if
-you have one:
+The release builder creates one PortMaster ZIP containing the runner, runtime,
+device-side conversion tools and notices—but no Steam game files. The packaged
+runner must include both the AAsset stream patch and the portable-music patch.
+The release builder checks for the portable-music path marker and rejects a
+runner that lacks it.
+Extract `libyoyo.so` from a matching wrapper APK if needed:
 
 ```bash
 unzip -p "/path/to/2024.14.x-wrapper.apk" lib/arm64-v8a/libyoyo.so \
   > local/libyoyo.so
 ```
 
-Obtain the matching `FFmpeg.LICENSE` and `FFmpeg.README` notices from the
-[PortMaster Deltarune runtime notices](https://github.com/PortsMaster/PortMaster-New/tree/main/ports/deltarune/deltarune/license),
-then package the artifacts:
+Build the self-contained ARM64 UndertaleModCli from the pinned upstream tag:
 
 ```bash
-python3 scripts/build_runtime_assets.py \
+bash scripts/build_utmt_arm64.sh "$ROOT/local/device-tools/utmt-linux-arm64"
+```
+
+Prepare the remaining maintainer inputs: ARM64 NEON `astcenc`, ARM64 Info-ZIP
+`zip`, and a notices directory
+containing the applicable licenses for GMLoaderNext, UndertaleModCli, astcenc,
+Info-ZIP and FFmpeg. Obtain the matching FFmpeg notices from the
+[PortMaster Deltarune runtime notices](https://github.com/PortsMaster/PortMaster-New/tree/main/ports/deltarune/deltarune/license).
+Then assemble the installable package:
+
+```bash
+python3 scripts/build_port_release.py \
   --runner "$RUNNER" \
   --libyoyo "$ROOT/local/libyoyo.so" \
   --guest-libs "$GUEST_LIBS" \
   --video-plugin "$VIDEO_PLUGIN" \
-  --ffmpeg-license "/path/to/FFmpeg.LICENSE" \
-  --ffmpeg-readme "/path/to/FFmpeg.README" \
-  --out "$ROOT/dist/runtime"
+  --utmt-dir "/path/to/UndertaleModCli-linux-arm64" \
+  --astcenc "/path/to/astcenc-neon" \
+  --zip "/path/to/zip-aarch64" \
+  --notices-dir "/path/to/third-party-notices" \
+  --out "$ROOT/dist/release"
 ```
 
-The resulting `holygrail-runtime-assets.zip` is a build input for other users;
-it is not a playable port. Review its `RUNTIME-MANIFEST.json` and notices before
-attaching it to a GitHub Release. Keep the game-specific package local to each
-user.
+The resulting `holygrail.zip` is a files-needed PortMaster package.
+Users add their own Windows Steam files to `holygrail/gamedata/`; on first launch
+the packaged patcher converts those files on-device. The setup has been run on
+the RG40XX-V / KNULLI; the user confirmed graphics and music. Broader gameplay
+and save/reload coverage remains open. Review `RELEASE-MANIFEST.json`, licenses,
+binary versions and package contents before publication.
 
 ### Check the game install
 

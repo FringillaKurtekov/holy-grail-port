@@ -32,11 +32,39 @@ fail() {
 echo "HOLY GRAIL experimental | CFW=${CFW_NAME:-unknown} | arch=${DEVICE_ARCH:-unknown}"
 uname -a
 [ "${DEVICE_ARCH:-$(uname -m)}" = aarch64 ] || fail 'This candidate requires aarch64 userspace.'
-[ -s holygrail.port ] || fail 'Missing game data/runner. Install the locally prepared PRIVATE test package.'
+
+if [ -f .first-run-required ] && [ ! -f .setup-complete ]; then
+    if [ ! -s gamedata/data.win ]; then
+        pm_message 'Copy your Steam game files into ports/holygrail/gamedata, then launch this port again.'
+        pm_finish
+        exit 0
+    fi
+    [ -f "$controlfolder/utils/patcher.txt" ] || fail 'Update PortMaster to install the first-run patcher.'
+    export GRAIL_GAMEDIR="$GAMEDIR"
+    export PATCHER_FILE="$GAMEDIR/first_run.sh"
+    export PATCHER_TIME="several minutes on first launch"
+    export PATCHER_GAME="HOLY GRAIL for DUMMIES"
+    export PATCHER_QUESTIONS=""
+    export controlfolder ESUDO
+    source "$controlfolder/utils/patcher.txt"
+    cd "$GAMEDIR" || fail 'Could not return to the port directory after setup.'
+fi
+[ -s holygrail.port ] || fail 'Prepared game package is missing. Check gamedata and holygrail/log.txt.'
+
 [ -s gmloadernext.aarch64 ] || fail 'Missing GMLoaderNext ARM64 executable.'
 [ -s libs.aarch64/libgmlvideo-ffmpeg.so ] || fail 'Missing required MP4 video plugin.'
 [ -s saves/data/video/story_en.mp4 ] && [ -s saves/data/video/story_ru.mp4 ] || fail 'Missing external story videos.'
 [ -s saves/data/en.json ] && [ -s saves/data/ru.json ] || fail 'Missing external language files.'
+[ -s gamedata/data/music/mus_menu.ogg ] || fail 'Original Steam music files are missing from gamedata/data/music.'
+mkdir -p saves/data/music || fail 'Cannot create the runtime music directory.'
+for music_file in "$GAMEDIR"/gamedata/data/music/*.ogg; do
+    [ -s "$music_file" ] || continue
+    music_name=${music_file##*/}
+    if [ ! -s "saves/data/music/$music_name" ]; then
+        cp -a "$music_file" "saves/data/music/$music_name" || fail "Cannot copy music file $music_name."
+    fi
+done
+[ -s saves/data/music/mus_menu.ogg ] || fail 'Runtime music path saves/data/music is unavailable.'
 set -- saves/textures/*.pvr
 [ -s "$1" ] || fail 'Missing external ASTC texture pages.'
 mkdir -p saves || fail 'Cannot create saves directory.'

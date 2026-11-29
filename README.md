@@ -2,12 +2,12 @@
 
 **Quick start:** [Install (English)](docs/INSTALL.md) · [Установка (русский)](docs/INSTALL.ru.md) · [Build from source (English)](docs/BUILDING.md) · [Сборка (русский)](docs/BUILDING.ru.md) · [Русский README](README.ru.md)
 
-**Experimental; no ready-to-run release is currently available.** The baseline private build
-was smoke-tested on an Anbernic RG40XX H / KNULLI (2026-11-14): boot, menu,
-intro, gameplay, input, audio, saves and clean exit. The reported intermittent
-music loss after respawn has been fixed and confirmed in-game; see
-`tests/test-report.md` for the test scope and remaining caveats. The hardware
-test used private game files, not the source-only public ZIP.
+**Experimental; no installable package has been published yet.** The on-device
+first-run flow was exercised on an RG40XX-V / KNULLI. The user confirmed that
+graphics render and music plays after setup; broader gameplay and save/reload
+coverage for this generated build remains incomplete. The earlier private build
+was also smoke-tested on an RG40XX H / KNULLI (2026-11-14). See
+`tests/test-report.md` for test scope and remaining caveats.
 
 **AI disclosure:** This project was created almost entirely with generative AI
 assistance. Its code, patches, and documentation require human review; hardware
@@ -25,7 +25,8 @@ and not an ARM translation layer.
 | --- | --- |
 | `ports/holygrail/` | the PortMaster package (launcher, `port.json`, `gameinfo.xml`, loader config, key mapping, licence) |
 | `scripts/build_private.py` | builds a **private** runnable package from your own game files |
-| `scripts/build_runtime_assets.py` | assembles a runtime-only Release ZIP without game data |
+| `scripts/build_port_release.py` | assembles the installable PortMaster ZIP with runtime and first-run tools |
+| `scripts/build_utmt_arm64.sh` | builds the bundled ARM64 first-run converter for maintainers |
 | `scripts/build_public.py` | builds the shareable, source-only ZIP |
 | `scripts/make_splash.py` | generates the original 640×480 pixel-art loader splash |
 | `scripts/patch_private_splash.py` | updates an existing private ZIP without rerunning texture export |
@@ -36,29 +37,29 @@ and not an ARM translation layer.
 | `tests/test-report.md` | results and the hardware test plan |
 | `docs/compatibility.md` | component/device compatibility matrix |
 | `docs/BUILDING.md` / `docs/BUILDING.ru.md` | private build and verification guide (EN/RU) |
-| `docs/INSTALL.md` / `docs/INSTALL.ru.md` | Release-based and locally built installation guide (EN/RU) |
+| `docs/INSTALL.md` / `docs/INSTALL.ru.md` | PortMaster installation and first-run setup guide (EN/RU) |
 | `docs/legal.md` | what may and may not be distributed |
-| `docs/PUBLISHING.md` | source-only publication checklist |
+| `docs/PUBLISHING.md` | source and PortMaster release checklist |
 | `patches/` | experimental GPL-2.0 GMLoaderNext patch and provenance |
 
-The source-only ZIP contains no game data, runner, or binaries and cannot launch.
-GitHub Releases are intended to provide the non-game runtime assets used by the
-PortMaster GameMaker package workflow. They will not contain Steam game data;
-users build their game-specific package locally. See `docs/legal.md` for runtime
-terms, third-party notices, and source links.
+The intended PortMaster package contains the runtime and conversion tools, but
+no game data. Users copy their own Steam game into `holygrail/gamedata/`; the
+first launch prepares it on-device. The source-only ZIP remains a separate,
+non-runnable developer archive. See `docs/legal.md` for distribution notes.
 
 ## Quick start: install or build
 
-1. **Use runtime assets from a GitHub Release:** download the runtime-only bundle
-   and follow
-   [the installation guide](docs/INSTALL.md) (or its
-   [Russian version](docs/INSTALL.ru.md)). You must still provide your own Steam
-   copy of the game; the project does not distribute game data.
-2. **Build locally:** provide your own Steam game files and the required tools
-   and runtime components, then follow the
-   [English build guide](docs/BUILDING.md) or
-   [Russian build guide](docs/BUILDING.ru.md). The resulting package contains
-   game data and is for local personal testing only; do not upload or share it.
+1. **Install and provide your game:** install the PortMaster package, copy your
+   own Windows Steam game files into `holygrail/gamedata/`, then launch. The
+   first-run patcher prepares the game on-device; see
+   [the installation guide](docs/INSTALL.md) or its
+   [Russian version](docs/INSTALL.ru.md). The package is implemented but is not
+   available in Releases yet.
+2. **Developer build:** the existing host-side private builder and its
+   prerequisites are documented in the
+   [English build guide](docs/BUILDING.md) and
+   [Russian build guide](docs/BUILDING.ru.md). It is for development/testing,
+   not the intended end-user installation flow.
 
 ## 2. Target
 
@@ -74,15 +75,15 @@ terms, third-party notices, and source links.
 ```
 PortMaster launcher
   └─ gmloadernext.aarch64            (ARM64 GameMaker compatibility layer)
-       ├─ holygrail.port             (zip: runner + data + options + music aliases)
+        ├─ holygrail.port             (zip: game + runner + options + music assets)
        │    ├─ lib/arm64-v8a/libyoyo.so   2024.14.x Android runner
        │    ├─ assets/game.droid    patched, extension removed, 2×1 texture stubs
        │    ├─ assets/options.ini   original GameMaker options
-       │    └─ /userdata/.../saves/data/music/*.ogg   absolute-path aliases
+        │    └─ saves/data/music/*.ogg   relative music assets
        ├─ lib/arm64-v8a/            libm, libc++_shared, libcompiler_rt
        ├─ libs.aarch64/libgmlvideo-ffmpeg.so   MP4 cutscene backend
        ├─ saves/textures/*.pvr       real texture pages, ASTC 4x4
-       └─ saves/data/                language JSON, music, story videos
+        └─ saves/data/                language JSON, copied music, story videos
 ```
 
 Why the data lives outside `game.droid`:
@@ -90,15 +91,16 @@ Why the data lives outside `game.droid`:
 * `data/en.json`, `data/ru.json` are read with `file_find_first("data/*.json")`
   and `file_read`, relative to the runner's save directory. Without them the
   game refuses to start and shows a localisation error.
-* `data/music/*.ogg` (173 MB) and `data/video/*.mp4` (22 MB) are streamed at
-  runtime, also relative to the save directory. The video plugin additionally
-  prefixes the configured `save_dir` itself.
-* The GMLoaderNext `AAssetManager_open` shim only reads entries from the
-  `.port`/APK zip. For absolute save-dir paths it performs an exact zip-name
-  lookup instead of falling back to the filesystem. The game asks for
-  `/userdata/roms/ports/holygrail/saves/data/music/<name>.ogg`, so the private
-  build mirrors every OGG under that exact absolute name. This is the one
-  device-path-specific part of the package; `--device-gamedir` sets it.
+* `data/music/*.ogg` (about 173 MB) and `data/video/*.mp4` are streamed at
+  runtime relative to the configured save directory. The first-run package
+  keeps the music in the `.port` and copies the original OGGs to
+  `saves/data/music/`; the filesystem copy is required by the game's relative
+  `audio_create_stream` lookup. The launcher restores missing tracks without
+  overwriting existing non-empty files.
+* GMLoaderNext's `AAssetManager_open` shim reads entries from the `.port`/APK
+  ZIP. The patched runner also maps the game's absolute music asset paths to the
+  relative `saves/data/music/` ZIP entries; this does not depend on the firmware
+  install root.
 * Without `assets/splash.png`, this GMLoaderNext build intentionally paints a
   blue/purple XOR placeholder. The private package now includes an original
   640×480 pixel-art title card; it does not alter game textures or `game.droid`.
@@ -110,21 +112,20 @@ Why the data lives outside `game.droid`:
   without it the ALSA PipeWire plugin cannot reach the socket and SDL falls
   back to a silent dummy device (observed when launching over SSH).
 
-## 4. Building the private test package
+## 4. Building and installing
 
-The runnable port must be built locally from your own game files and separately
-obtained runtime components. See the detailed build guides in
-[English](docs/BUILDING.md) and [Russian](docs/BUILDING.ru.md) for prerequisites,
-the tested GMLoaderNext patch/build, commands, verification, installation, and
-troubleshooting. The resulting private package must not be redistributed.
+End users install the PortMaster package and provide their own Steam files for
+on-device preparation; no local compilation is required. Maintainer build inputs
+and commands are in the detailed guides in [English](docs/BUILDING.md) and
+[Russian](docs/BUILDING.ru.md). The host-side private builder remains available
+for development. Any package containing derived game data must remain private.
 
 ## 5. Installing
 
 Use the separate [installation guide](docs/INSTALL.md) or
-[Russian installation guide](docs/INSTALL.ru.md). A private package built by
-`build_private.py` contains purchased game data and must stay private. Its
-expected disk use is about 500 MB unpacked. Music aliases duplicate the external
-OGGs; that is required by the currently verified runner's AAsset implementation.
+[Russian installation guide](docs/INSTALL.ru.md). The on-device setup retains
+the original files in `gamedata/`, then stores derived game content locally;
+never publish `holygrail.port`, `saves/data/`, or `saves/textures/`.
 
 ## 6. Controls
 
@@ -155,16 +156,10 @@ The whole `saves/` directory is portable between devices.
 
 ## 8. Known risks (read before testing)
 
-1. **Music aliases are install-path specific in the verified build.** The
-   private package mirrors OGGs under
-   `/userdata/roms/ports/holygrail/saves/data/music/...`; for another install
-   path, rebuild with the matching `--device-gamedir`. An experimental alternative
-   is `patches/gmloader-aasset-portable-music.patch`, which maps those requests
-   to relative ZIP entries; it requires rebuilding GMLoaderNext with both that
-   patch and `gmloader-aasset-streams.patch`, then building with
-   `--portable-music`. The portable candidate passed a hardware smoke test on
-   RG40XX H / KNULLI on 2026-11-28; other devices and install environments
-   remain untested.
+1. **Music is streamed from user-provided files.** The launcher copies missing
+   OGGs into `saves/data/music/`, where GameMaker resolves its relative
+   `data/music/*.ogg` requests. Music playback was confirmed by the user on the
+   RG40XX-V / KNULLI after this path was populated.
 2. **Streamed music fix is confirmed.** The newer AAsset patch
    fixes stream cursor resets and serializes ZIP access shared by decoder
    threads. The regression harness passes, including 2,000 concurrent stream
@@ -196,7 +191,7 @@ The whole `saves/` directory is portable between devices.
 | Black screen with audio | `log.txt` | video plugin not found or FFmpeg decode failure |
 | Game closes at startup | `dmesg` | out-of-memory kill |
 | Controller dead | `log.txt` | `SDL_GAMECONTROLLERCONFIG` empty; check PortMaster `get_controls` |
-| `Cannot locate .../saves/data/music/*.ogg` | `log.txt` | install path differs from `music_alias_prefix`; rebuild with `--device-gamedir` |
+| `audio_create_stream: could not find file 'data/music/…'` | `log.txt` | confirm original OGGs exist in `gamedata/data/music/` and are copied to `saves/data/music/` |
 | No music/SFX, PipeWire sink-input empty | launch environment | `XDG_RUNTIME_DIR` missing; use PortMaster/ES or export `/var/run` |
 | Intermittent music loss after respawn | runtime | verify the installed runtime includes `gmloader-aasset-streams.patch` |
 
@@ -206,7 +201,8 @@ reporting anything.
 ## 10. Project status
 
 * Static analysis: complete.
-* Package assembly: complete (private + public).
+* Package assembly: installable PortMaster package builder implemented; public
+  release not published.
 * Static tests: see `tests/test-report.md`.
 * Baseline core hardware test: **PASS on Anbernic RG40XX H / KNULLI,
   2026-11-14** — boot, main menu, intro video, gameplay, input, audible audio,
@@ -214,9 +210,11 @@ reporting anything.
   never drops in every scene. The AAsset stream fix passes automated
   concurrent-read tests and the rapid-respawn scenario; see `tests/test-report.md` §3.
 * Custom startup splash: **verified on the RG40XX H**; the XOR squares are gone.
-* Public release: no ready-to-run port is provided. The source-only archive
-  contains no game data or runtime; review the per-file licensing notes before
-  redistributing the repository or archive. The private ZIP is not for release.
+* First-run flow: conversion was completed on RG40XX-V / KNULLI; the user
+  confirmed graphics and music. Full gameplay/save coverage for this generated
+  build remains open. The private ZIP is not for release.
+* Public release: not published. Review the per-file licensing notes before
+  redistributing the repository or package.
 
 ## 11. Licence
 

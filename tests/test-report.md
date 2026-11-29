@@ -17,9 +17,9 @@ kernel 4.9.170). PortMaster installed.
 
 ## 1. Automated static checks
 
-Updated suite (`tests/run_static_tests.py`) run on the host against the final
-archives: **14/14 passed**. Checks cover the absolute leading slash in music
-alias names and reproducibility of the generated splash.
+Updated suite (`tests/run_static_tests.py`) run on the host: **18/18 passed**.
+Checks cover packaging, the first-run shell flow with fixture tools, music paths,
+and reproducibility of the generated splash.
 
 | Check | Result | Detail |
 | --- | --- | --- |
@@ -36,8 +36,9 @@ alias names and reproducibility of the generated splash.
 | manifest | PASS | runner, `.port`, `game.droid`, libyoyo hashes match `PRIVATE-MANIFEST.json` |
 | pvr headers | PASS | 25 ASTC PVR files, PVR v3, format `0x1B` |
 | public zip | PASS | 8 allowlisted files, no binaries/game data |
-| docs | PASS | EN/RU README, build/install guides, runtime-release builder, report, compatibility and legal docs present |
-| runtime Release assets | PASS | runtime-only archive allowlist and no-game-data guard checked with fixtures |
+| docs | PASS | EN/RU README, build/install guides, PortMaster release builder, report, compatibility and legal docs present |
+| installable PortMaster package | PASS | fixture build includes runtime/tools and setup docs, excludes user game files |
+| on-device first-run setup | PASS | fixture pipeline preserves supplied game files and creates the expected local outputs |
 
 Run command (from the project root on a Python 3 host):
 
@@ -47,7 +48,56 @@ GRAIL_PUBLIC=dist/public/holygrail.zip \
 python3 tests/run_static_tests.py
 ```
 
-## 2. Private artifact identities
+## 2. On-device first-run implementation test (2026-11-29)
+
+* Test target: this KNULLI installation on RG40XX-V / H700, aarch64, 973 MB
+  RAM. Existing `/userdata/roms/ports/holygrail` and its saves were left
+  untouched; the test package was installed under
+  `/userdata/roms/ports/holygrail-ondevice-test/`.
+* Built the self-contained ARM64 UndertaleModCli from UTMT 0.9.2.0 and ran the
+  new first-run script against the user's Steam build 26355069. The Steam
+  `data.win` SHA-256 matched the known build; all 105 files under `data/`
+  matched the PC source by path and size.
+* **PASS:** device-side conversion completed for all 25 texture pages. The
+  generated `.port` passed ZIP integrity checking, contained 101 music tracks,
+  and all 25 PVR v3/ASTC 4x4 headers were verified. The original `data.win`
+  remained unchanged. The game archive was 210,786,435 bytes.
+* UndertaleModCli RSS was about 340–365 MB while converting; MemAvailable stayed
+  around 300 MB or higher. Total first-run time was approximately five minutes
+  on this device, including copying assets and creating the uncompressed music
+  archive.
+* **Partial launch check:** the PortMaster launcher started GMLoaderNext, which
+  loaded the generated archive and reached `Entering main loop`; it exited with
+  code 0 after being stopped. A framebuffer capture showed unrelated stale
+  content, so this SSH-launched run does **not** verify that the new game screen
+  rendered correctly. Gameplay, audio/video, save/reload, and the PortMaster
+  patcher UI remain to be tested interactively on-device.
+* Follow-up user report: graphics display correctly, but music is silent. The
+  deployed runner did not contain the portable-music AAsset fallback even though
+  the archive contains all 101 tracks. A corrected ARM64 runner was built and
+  passes the host AAsset path/stream regression harness; deployment and audio
+  verification were pending at report time. On 2026-11-29, the corrected runner
+  was deployed to the standard port path, its device dependencies were checked,
+  and the previous runner was retained as
+  `gmloadernext.aarch64.bak-before-portable-music-20261129`. Playback still needs
+  confirmation after the user restarts the port.
+* The user still reported silence after the runner update. The device log
+  continued to show `audio_create_stream: could not find file
+  'data/music/mus_menu.ogg'` even though the same file was readable at the port
+  root. GameMaker resolves this relative path through its configured save
+  directory, so the runtime file belongs at `saves/data/music/mus_menu.ogg`.
+  The first-run pipeline had removed that external music directory under the
+  mistaken assumption that ZIP/AAsset entries were sufficient. The launcher now
+  restores missing tracks from the user's original `gamedata` into
+  `saves/data/music` without overwriting existing non-empty tracks. Playback
+  still needed a fresh on-device test at that point.
+* **User-confirmed PASS:** after the 101 OGG files were copied to
+  `saves/data/music/`, the user reported that sound and music now work. Graphics
+  had already been confirmed. This verifies the reported music issue on this
+  RG40XX-V / KNULLI installation; broader gameplay and save/reload coverage for
+  the first-run build remains open.
+
+## 3. Private artifact identities
 
 Hashes, sizes, manifests, and local backup paths for private artifacts are
 intentionally omitted from this public report. The private package and game
@@ -59,7 +109,7 @@ root, one `holygrail/` game folder. The `.port` contains the 2024.14.x
 absolute-path music aliases under
 `/userdata/roms/ports/holygrail/saves/data/music/`, and the custom splash.
 
-## 3. Hardware test results
+## 4. Hardware test results
 
 ### 3.1 Boot and display
 
@@ -262,7 +312,7 @@ normal launch/exit path back to EmulationStation, not just the SSH test setup.
   an exhaustive test of every room or boundary effect.
 * Stopped the runner; the log reported `GMLoaderNext exit=0`. The main save files
   remained byte-identical to the pre-v6 local backup.
-* Static checks against v6 passed **16/16**. Audio and every game scene were not
+* Static checks against v6 passed **18/18**. Audio and every game scene were not
   retested in this follow-up.
 
 ## 6. Reproduction

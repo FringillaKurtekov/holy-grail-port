@@ -1,9 +1,9 @@
 # Licensing and distribution
 
 This project mixes materials with different distribution terms. The source-only
-ZIP contains no runtime binaries. Separate GitHub Release assets are intended to
-carry non-game runtime components; game data remains user-supplied and is built
-into a local private package.
+ZIP contains no binaries. The installable PortMaster package is intended to
+contain the runtime and on-device conversion tools, but no game files. Users
+provide their own Steam files; first launch prepares a local `.port` on-device.
 
 ## 1. The game (proprietary)
 
@@ -44,29 +44,30 @@ source package deliberately requires the user to provide their own game files.
 * The [PortMaster GameMaker guide](https://portmaster.games/contribute/porting/engines/gamemaker-studio/)
   describes bundling runtime and user-provided game data inside `.port` as its
   good-faith packaging approach. This project follows that established
-  community convention: the separate runtime asset ZIP is a build input, and
-  each user locally builds the final `.port` containing their own game data and
-  the runtime. No game data is included in the runtime asset ZIP.
+  community convention: the distributed PortMaster package contains the
+  runtime, while each user supplies their game and first-run setup combines both
+  into a local `.port`. No game data is included in the distributed ZIP.
 * This is not written clearance from Opera/YoYo Games or a legal ruling. The
-  intended Release asset ZIP is not itself integrated game content; it is a
-  build input. The final local `.port` combines the runtime with that user's
-  content, following the PortMaster convention. The terms' integration
-  condition still applies to each distributed package.
+  PortMaster convention is the distribution approach selected for this project;
+  the final `.port` is assembled locally from the distributed runtime and the
+  user's content. The terms' integration condition still applies to each
+  distributed package.
 
-## 3. Third-party components used to build or run the private package
+## 3. Third-party components in the PortMaster package
 
 | Component | Licence | Role | Redistributable? |
 | --- | --- | --- | --- |
-| GMLoaderNext patches in `patches/` | GPL-2.0 (upstream project license) | AAsset stream, seek, and portable-music changes | patch files only; retain upstream attribution and GPL notice; no binary included |
+| GMLoaderNext | GPL-2.0 | ARM64 runner in the PortMaster package; AAsset stream and portable-music support | include corresponding source, patches, and GPL notice |
 | `libgmlvideo-ffmpeg.so` | plugin notice identifies static FFmpeg 4.4.5 under LGPL-2.1-or-later; the tested 4,168,600-byte artifact matches the PortMaster Deltarune plugin by recorded SHA-256 | MP4 cutscenes | package with FFmpeg notices/license and corresponding source/build information; see below |
-| `astcenc` | Apache-2.0 | build-host texture compression | not shipped |
-| UndertaleModTool / UndertaleModCli | GPLv3 | build-host data patching | not shipped |
+| `astcenc` | Apache-2.0 | ARM64 texture compression during first-run setup | include upstream license/notice |
+| UndertaleModCli | GPLv3 | on-device first-run game data conversion | include corresponding source and GPL notice |
+| Info-ZIP `zip` | upstream license | creates the local `.port` archive | include upstream license/notice |
 | gptokeyb | GPLv2 | provided by PortMaster on device | not shipped |
 | PortMaster scripts (`control.txt`, `funcs.txt`) | MIT | loaded from the user's PortMaster install | not shipped |
 
-The private game package contains owner-supplied game data and must not be
-published. Runtime-only Release assets are assembled separately by
-`scripts/build_runtime_assets.py`; its allowlisted contents exclude game data.
+The locally generated `.port` and `saves/` output contain user-supplied/derived
+game content and must not be published. `scripts/build_port_release.py` assembles
+the installable files-needed package and rejects known game-data extensions.
 
 ### FFmpeg plugin source and notices
 
@@ -75,12 +76,12 @@ linked under LGPL 2.1 or later, and provides `FFmpeg.LICENSE` and
 `FFmpeg.README`. The plugin implementation and Makefile are in the pinned
 [GMLoaderNext source](https://github.com/JeodC/gmloader-next/tree/02ef2c15f8bb6b05cbc7c8375a7bacc6a073697c/plugins/video-ffmpeg);
 the FFmpeg source is available from
-[ffmpeg.org](https://ffmpeg.org/releases/ffmpeg-4.4.5.tar.xz). Runtime asset
-bundles include the license and build notice, and record these source URLs in
-their manifest. Preserve the matching source, exact configure/build recipe,
+[ffmpeg.org](https://ffmpeg.org/releases/ffmpeg-4.4.5.tar.xz). The installable
+PortMaster package includes the license and build notice. Preserve the matching
+source, exact configure/build recipe,
 plugin source, and applicable notices when redistributing the statically linked
 plugin. The exact build recipe and complete relinking-materials set for the
-matching binary have not yet been independently verified; the asset builder
+matching binary have not yet been independently verified; the package builder
 only copies supplied notices and does not certify LGPL compliance. FFmpeg's own
 [compliance guidance](https://ffmpeg.org/legal.html) describes the obligations;
 a source link must point to the exact version and materials corresponding to
@@ -105,7 +106,7 @@ excluded material.
 | Archive | Contents | May be shared? |
 | --- | --- | --- |
 | `dist/public/holygrail.zip` | launcher, config, gptk, instructions, MIT notice, `port.json`, `gameinfo.xml` | source-only; review applicable notices before redistribution |
-| `dist/runtime/holygrail-runtime-assets.zip` | GMLoaderNext, `libyoyo.so`, guest libraries, FFmpeg plugin, manifest and notices; no game data | intended as a PortMaster runtime/build asset bundle; see runtime terms above |
+| `dist/release/holygrail.zip` | PortMaster launcher, runtime, first-run conversion tools and notices; no game data | files-needed installer; user provides game files and setup creates local game package |
 | `dist/private/holygrail-private.zip` | local final package including `game.droid`, `libyoyo.so`, game audio/video/JSON and derived textures | **no** — contains user-supplied game data; personal local use only |
 
 `scripts/build_public.py` uses an explicit file allowlist and refuses symlinks,

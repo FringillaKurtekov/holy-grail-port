@@ -40,10 +40,14 @@ def text(path):
 
 
 def test_launcher_syntax():
-    out = subprocess.run(["bash", "-n"], input=read(
-        os.path.join(PORT, "HOLY GRAIL for DUMMIES.sh")), capture_output=True)
+    launcher = read(os.path.join(PORT, "HOLY GRAIL for DUMMIES.sh"))
+    out = subprocess.run(["bash", "-n"], input=launcher, capture_output=True)
     assert out.returncode == 0, out.stderr.decode("utf-8", "replace")
-    return "bash -n clean"
+    assert b'gamedata/data/music/mus_menu.ogg' in launcher, \
+        "launcher must validate the original streamed music source"
+    assert b'cp -a "$music_file" "saves/data/music/$music_name"' in launcher, \
+        "launcher must copy missing streamed music into GameMaker's save directory"
+    return "bash syntax clean; runtime music path populated from user game files"
 
 
 def test_json():
@@ -220,41 +224,151 @@ def test_absolute_zip_writer():
     return "absolute leading slash retained in stored ZIP entry"
 
 
-def test_runtime_release_assets():
+def test_installable_port_package():
     sys.path.insert(0, os.path.join(ROOT, "scripts"))
-    import build_runtime_assets
+    import build_port_release
 
-    with tempfile.TemporaryDirectory(prefix="grail-runtime-test-") as td:
+    with tempfile.TemporaryDirectory(prefix="grail-port-release-test-") as td:
+        utmt = os.path.join(td, "utmt")
         guest = os.path.join(td, "guest")
+        notices = os.path.join(td, "notices")
+        os.makedirs(utmt)
         os.makedirs(guest)
-        paths = {}
-        for name in ("runner", "libyoyo.so", "video.so", "ffmpeg-license",
-                     "ffmpeg-readme"):
+        os.makedirs(notices)
+        with open(os.path.join(notices, "third-party.txt"), "w") as f:
+            f.write("fixture license and notices")
+        inputs = {}
+        for name in ("runner", "libyoyo.so", "plugin", "astcenc", "zip"):
             path = os.path.join(td, name)
             with open(path, "wb") as f:
-                f.write(("fixture-" + name).encode("ascii"))
-            paths[name] = path
-        for name in build_runtime_assets.GUEST_LIBS:
+                payload = ("fixture-" + name).encode("ascii")
+                if name == "runner":
+                    payload += b"/saves/data/music/"
+                f.write(payload)
+            os.chmod(path, 0o755)
+            inputs[name] = path
+        apphost = os.path.join(utmt, "UndertaleModCli")
+        with open(apphost, "wb") as f:
+            f.write(b"fixture-utmt")
+        os.chmod(apphost, 0o755)
+        for name in build_port_release.GUEST_LIBS:
             with open(os.path.join(guest, name), "wb") as f:
                 f.write(("fixture-" + name).encode("ascii"))
-        archive = build_runtime_assets.create_archive(argparse.Namespace(
-            runner=paths["runner"], libyoyo=paths["libyoyo.so"],
-            guest_libs=guest, video_plugin=paths["video.so"],
-            ffmpeg_license=paths["ffmpeg-license"],
-            ffmpeg_readme=paths["ffmpeg-readme"], out=td,
-            name="runtime.zip"))
+        archive = build_port_release.build(argparse.Namespace(
+            runner=inputs["runner"], libyoyo=inputs["libyoyo.so"],
+            guest_libs=guest, video_plugin=inputs["plugin"], utmt_dir=utmt,
+            astcenc=inputs["astcenc"], zip=inputs["zip"],
+            notices_dir=notices, out=td,
+            name="installable-port.zip"))
         with zipfile.ZipFile(archive) as z:
             names = set(z.namelist())
-            assert "runtime/lib/arm64-v8a/libyoyo.so" in names
-            assert "runtime/libs.aarch64/libgmlvideo-ffmpeg.so" in names
-            assert "licenses/FFmpeg.LICENSE" in names
-            assert "licenses/GMLoaderNext-GPL-2.0.txt" in names
-            assert not any(n.lower().endswith((".port", ".droid", ".win", ".ogg", ".mp4", ".pvr"))
-                           for n in names), "game-specific data leaked to runtime assets"
-            manifest = json.loads(z.read("RUNTIME-MANIFEST.json"))
-            assert manifest["contains_game_data"] is False
+            assert "HOLY GRAIL for DUMMIES.sh" in names
+            assert "holygrail/holygrail.port" not in names
+            assert "holygrail/gamedata/README.txt" in names
+            assert "holygrail/.first-run-required" in names
+            assert "holygrail/first_run.sh" in names
+            assert "holygrail/prepare_game.csx" in names
+            assert "holygrail/tools/utmt/UndertaleModCli" in names
+            assert "holygrail/lib/arm64-v8a/libyoyo.so" in names
+            assert "holygrail/options.ini" in names
+            assert "holygrail/splash.png" in names
+            assert "holygrail/holygrail/splash.png" not in names
+            assert "holygrail/holygrail/licenses/third-party/third-party.txt" in names
+            assert not any(n.lower().endswith(build_port_release.FORBIDDEN_SUFFIXES)
+                           for n in names), "game payload included in installable port"
             assert z.testzip() is None
-    return "runtime bundle contains selected binaries/notices, no game payload"
+        with open(inputs["runner"], "wb") as f:
+            f.write(b"fixture-runner-without-portable-music-patch")
+        try:
+            build_port_release.build(argparse.Namespace(
+                runner=inputs["runner"], libyoyo=inputs["libyoyo.so"],
+                guest_libs=guest, video_plugin=inputs["plugin"], utmt_dir=utmt,
+                astcenc=inputs["astcenc"], zip=inputs["zip"],
+                notices_dir=notices, out=td, name="bad-runner.zip"))
+        except ValueError as exc:
+            assert "portable-music AAsset patch" in str(exc)
+        else:
+            raise AssertionError("release builder accepted a runner without portable-music patch")
+    return "installable port includes runtime/setup, expects user game files only"
+
+
+def test_on_device_first_run_setup():
+    first_run = os.path.join(PORT, "holygrail", "first_run.sh")
+    prepare = os.path.join(PORT, "holygrail", "prepare_game.csx")
+    launcher = text(os.path.join(PORT, "HOLY GRAIL for DUMMIES.sh"))
+    csharp = text(prepare)
+    assert "PATCHER_FILE=\"$GAMEDIR/first_run.sh\"" in launcher
+    assert "GRAIL_PVR_DIR" in csharp and "GRAIL_ASTCENC" in csharp
+    assert "GMImage.FromPng(CreateStubPng(i), false)" in csharp
+    assert "0x03525650" in csharp and "0x1b" in csharp
+
+    with tempfile.TemporaryDirectory(prefix="grail-first-run-test-") as td:
+        game = os.path.join(td, "holygrail")
+        source = os.path.join(game, "gamedata")
+        data = os.path.join(source, "data")
+        tools = os.path.join(game, "tools")
+        os.makedirs(os.path.join(data, "video"))
+        os.makedirs(os.path.join(data, "music"))
+        os.makedirs(os.path.join(tools, "utmt"))
+        for rel in ("en.json", "ru.json", "video/story_en.mp4", "video/story_ru.mp4",
+                    "music/mus_menu.ogg"):
+            path = os.path.join(data, rel)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(b"fixture-game-file")
+        data_win = os.path.join(source, "data.win")
+        with open(data_win, "wb") as f:
+            f.write(b"fixture-original-data")
+        original = hashlib.sha256(open(data_win, "rb").read()).hexdigest()
+        for path in (os.path.join(game, "options.ini"),
+                     os.path.join(game, "splash.png"),
+                     os.path.join(game, "gmloadernext.aarch64"),
+                     os.path.join(game, "lib", "arm64-v8a", "libyoyo.so"),
+                     os.path.join(game, "libs.aarch64", "libgmlvideo-ffmpeg.so"),
+                     os.path.join(game, "lib", "arm64-v8a", "libm.so"),
+                     os.path.join(game, "lib", "arm64-v8a", "libc++_shared.so"),
+                     os.path.join(game, "lib", "arm64-v8a", "libcompiler_rt.so")):
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(b"fixture-runtime")
+        fake_utmt = os.path.join(tools, "utmt", "UndertaleModCli")
+        with open(fake_utmt, "w") as f:
+            f.write("#!/bin/sh\nwhile [ $# -gt 0 ]; do\n"
+                    "  if [ \"$1\" = -o ]; then shift; out=$1; fi\n"
+                    "  shift\ndone\nmkdir -p \"$GRAIL_PVR_DIR\"\n"
+                    "echo texture > \"$GRAIL_PVR_DIR/0.pvr\"\n"
+                    "echo game > \"$out\"\n")
+        fake_astc = os.path.join(tools, "astcenc-neon")
+        with open(fake_astc, "w") as f:
+            f.write("#!/bin/sh\nexit 0\n")
+        fake_zip = os.path.join(tools, "zip")
+        with open(fake_zip, "w") as f:
+            f.write("#!/bin/sh\necho archive > \"$4\"\n")
+        for path in (fake_utmt, fake_astc, fake_zip):
+            os.chmod(path, 0o755)
+        result = subprocess.run(["bash", first_run], env=dict(os.environ,
+            GRAIL_GAMEDIR=game, controlfolder=os.path.join(td, "PortMaster")),
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        assert result.returncode == 0, result.stdout
+        assert os.path.isfile(os.path.join(game, "holygrail.port"))
+        assert os.path.isfile(os.path.join(game, ".setup-complete"))
+        assert os.path.isfile(os.path.join(game, "saves", "textures", "0.pvr"))
+        assert os.path.isfile(os.path.join(game, "saves", "data", "video", "story_en.mp4"))
+        music_out = os.path.join(game, "saves", "data", "music")
+        assert not [name for name in os.listdir(music_out)
+                    if name.lower().endswith(".ogg")]
+        assert hashlib.sha256(open(data_win, "rb").read()).hexdigest() == original, \
+            "first-run preparation modified the user's original data.win"
+        os.remove(os.path.join(game, ".setup-complete"))
+        sentinel = os.path.join(game, "saves", "data", "keep-save.dat")
+        with open(sentinel, "wb") as f:
+            f.write(b"preserve-existing-user-data")
+        retry = subprocess.run(["bash", first_run], env=dict(os.environ,
+            GRAIL_GAMEDIR=game, controlfolder=os.path.join(td, "PortMaster")),
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        assert retry.returncode != 0, "setup must refuse to replace existing saves/data"
+        assert os.path.isfile(sentinel), "setup deleted existing user data"
+    return "first-run flow prepares runtime output, preserves source game files, and is fixture-tested"
 
 
 def test_portable_music_build_mode():
@@ -373,7 +487,8 @@ def test_public_zip():
 
 def test_docs():
     for rel in ("README.md", "README.ru.md", "tests/test-report.md",
-                 "scripts/build_runtime_assets.py",
+                 "scripts/build_port_release.py",
+                 "scripts/build_utmt_arm64.sh",
                  "docs/compatibility.md", "docs/legal.md", "docs/BUILDING.md",
                  "docs/BUILDING.ru.md", "docs/INSTALL.md", "docs/INSTALL.ru.md",
                  "docs/PUBLISHING.md",
@@ -396,7 +511,8 @@ def main():
         ("private zip", test_private_zip),
         ("port archive", test_port_archive),
         ("absolute zip writer", test_absolute_zip_writer),
-        ("runtime release assets", test_runtime_release_assets),
+        ("installable PortMaster package", test_installable_port_package),
+        ("on-device first-run setup", test_on_device_first_run_setup),
         ("portable music mode", test_portable_music_build_mode),
         ("splash reproducibility", test_splash_reproducible),
         ("manifest", test_manifest_hashes),

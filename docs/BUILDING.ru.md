@@ -49,39 +49,54 @@ cd holy-grail-port
 
 Проверенный плагин совпадает по SHA-256 и размеру (4 168 600 байт) с плагином
 PortMaster для Deltarune. Сопроводительное уведомление указывает FFmpeg 4.4.5,
-статическую линковку и LGPL-2.1-or-later. Архив runtime-компонентов включает
-лицензию и уведомление о сборке; перед публикацией бинарника также обеспечьте
+статическую линковку и LGPL-2.1-or-later. Для публикации приложите уведомления,
 соответствующие исходники и материалы для перелинковки. См. [`legal.md`](legal.md).
 
-### Сборка Release-архива только с runtime
+### Сборка установочного пакета PortMaster
 
-Скрипт создаёт ZIP с выбранными бинарниками и уведомлениями, без файлов Steam и
-`holygrail.port`. При наличии извлеките `libyoyo.so` из подходящей APK-обёртки:
+Сборщик создаёт один ZIP PortMaster с runner, runtime, инструментами подготовки
+для консоли и уведомлениями, но без файлов игры. В runner должны быть включены
+патчи AAsset stream и portable music; сборщик проверяет маркер portable music.
+При необходимости извлеките `libyoyo.so`
+из подходящей APK-обёртки:
 
 ```bash
 unzip -p "/path/to/2024.14.x-wrapper.apk" lib/arm64-v8a/libyoyo.so \
   > local/libyoyo.so
 ```
 
-Получите соответствующие файлу плагина `FFmpeg.LICENSE` и `FFmpeg.README` из
-[уведомлений PortMaster Deltarune](https://github.com/PortsMaster/PortMaster-New/tree/main/ports/deltarune/deltarune/license)
-и соберите архив:
+Соберите self-contained UndertaleModCli для ARM64 из закреплённого upstream-тега:
 
 ```bash
-python3 scripts/build_runtime_assets.py \
+bash scripts/build_utmt_arm64.sh "$ROOT/local/device-tools/utmt-linux-arm64"
+```
+
+Подготовьте остальные файлы сопровождающего: ARM64 NEON `astcenc`, ARM64 Info-ZIP
+`zip` и каталог уведомлений с лицензиями GMLoaderNext,
+UndertaleModCli, astcenc, Info-ZIP и FFmpeg. Уведомления FFmpeg возьмите из
+[PortMaster Deltarune](https://github.com/PortsMaster/PortMaster-New/tree/main/ports/deltarune/deltarune/license).
+Затем соберите пакет:
+
+```bash
+python3 scripts/build_port_release.py \
   --runner "$RUNNER" \
   --libyoyo "$ROOT/local/libyoyo.so" \
   --guest-libs "$GUEST_LIBS" \
   --video-plugin "$VIDEO_PLUGIN" \
-  --ffmpeg-license "/path/to/FFmpeg.LICENSE" \
-  --ffmpeg-readme "/path/to/FFmpeg.README" \
-  --out "$ROOT/dist/runtime"
+  --utmt-dir "/path/to/UndertaleModCli-linux-arm64" \
+  --astcenc "/path/to/astcenc-neon" \
+  --zip "/path/to/zip-aarch64" \
+  --notices-dir "/path/to/third-party-notices" \
+  --out "$ROOT/dist/release"
 ```
 
-`holygrail-runtime-assets.zip` не является готовым портом. Проверьте его
-`RUNTIME-MANIFEST.json`, уведомления, полные исходники и рецепт сборки перед
-публикацией. Скрипт копирует указанные уведомления, но сам не проверяет полноту
-материалов для выполнения LGPL.
+Результат `holygrail.zip` устанавливается как files-needed порт:
+пользователь добавляет свои файлы Windows-игры в `holygrail/gamedata/`, а
+первый запуск готовит порт прямо на устройстве. Скрипт C# сжимает по одной
+странице текстур, чтобы снизить пиковое потребление памяти. Подготовка проверена
+на RG40XX-V / KNULLI; пользователь подтвердил графику и музыку. Полная проверка
+игрового процесса и сохранений ещё не завершена. До публикации проверьте
+`RELEASE-MANIFEST.json`, лицензии, версии бинарников и содержимое ZIP.
 
 ### Проверьте файлы игры
 

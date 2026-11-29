@@ -1,6 +1,6 @@
-# Source publication checklist
+# Source and PortMaster release checklist
 
-This checklist covers source publication and runtime-only GitHub Release assets.
+This checklist covers source publication and the installable PortMaster release.
 It does not authorize redistribution of game data or a ready-to-run game build.
 
 ## Before creating a public repository
@@ -37,28 +37,28 @@ unzip -l /tmp/holygrail-public-review/holygrail.zip
 The builder has a fail-closed file allowlist for `ports/holygrail/`. This does
 not audit the rest of the repository or its history.
 
-## Before publishing any runnable Release assets
+## Before publishing the installable PortMaster package
 
-This project currently has no Release assets. `scripts/build_runtime_assets.py`
-assembles only the allowlisted runtime components and notices; it does not
-establish legal permission or verify the completeness of upstream source/build
-materials. Review each proposed asset bundle before publication.
+This project currently has no installable Release package. The target artifact
+is `dist/release/holygrail.zip`, assembled by
+`scripts/build_port_release.py`. It contains runtime and first-run tools, but no
+game data. The builder does not establish legal permission or verify the
+completeness of upstream source/build materials.
 
-- [ ] Check that the GameMaker runtime is distributed in the integrated,
-      inseparable PortMaster/content package described by the applicable runtime
-      terms. The separate runtime ZIP is only a build input; it must never be a
-      playable game package. The PortMaster convention is not written clearance
+- [ ] Check the GameMaker runtime and PortMaster packaging terms for the chosen
+      workflow. Users combine the distributed runtime with their own content
+      during first-run setup. The PortMaster convention is not written clearance
       from YoYo Games.
-- [ ] For GMLoaderNext, its guest libraries, and the exact FFmpeg plugin build,
-      include applicable notices and make corresponding source, configuration,
-      and relinking materials available as required by their licences. Source
-      links alone do not satisfy every binary-redistribution obligation.
+- [ ] Include applicable notices for every binary in the package: GMLoaderNext,
+      guest libraries, UndertaleModCli, astcenc, Info-ZIP, and the exact FFmpeg
+      plugin build. Make corresponding source, configuration, and relinking
+      materials available as required by their licences.
 - [ ] Exclude all Steam game files and derived game content: `game.droid`,
       `holygrail.port`, music, videos, language data, and converted textures.
       Do not upload a locally generated private ZIP.
 - [ ] Publish a component inventory, licences/notices, exact versions, target
       device/ABI, checksums, and instructions explaining that users must supply
-      their own game files and build their personal package locally.
+      their own Steam game files and let first-run setup prepare them on-device.
 - [ ] Inspect the final archive contents and run the static checks before
       attaching it to a Release.
 

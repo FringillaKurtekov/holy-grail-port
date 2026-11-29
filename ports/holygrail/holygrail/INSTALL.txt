@@ -1,46 +1,21 @@
-EXPERIMENTAL - THIS SOURCE PACKAGE CANNOT LAUNCH BY ITSELF.
+FILES NEEDED: your own Steam copy (App ID 4435720, Windows build 26355069).
 
-It contains no game data and no GameMaker runtime, because neither may be
-redistributed. It is published as a source-only launcher and configuration
-example; it cannot produce a runnable port without the required external files.
+1. Install this port with PortMaster.
+2. Copy the contents of the game's Steam install folder into:
 
-Status: hardware-tested on an Anbernic RG40XX H running KNULLI (2026-11-14).
-Boot, display, intro video, gameplay, native controller input, music/SFX,
-saves, save reload and clean exit were verified. See tests/test-report.md.
+     ports/holygrail/gamedata/
 
-To create a running PRIVATE test build on a Linux/WSL PC:
+   The folder must contain data.win and the game's data/ directory (including
+   en.json, ru.json, story_en.mp4, story_ru.mp4 and music/*.ogg).
+3. Launch the port. PortMaster will show a first-run setup screen and prepare
+   the game on the device. On RG40XX-V / KNULLI, the measured first-run setup
+   took about five minutes. The original files in gamedata/ are not modified.
+4. After setup, launch the game normally. Setup output and errors are recorded
+   in holygrail/log.txt.
 
-  1. Own the game on Steam (App ID 4435720) and install it on the PC.
-  2. Obtain an Android GameMaker 2024.14.x runner wrapper (libyoyo.so),
-     GMLoaderNext for aarch64, its lib/arm64-v8a guest libraries
-     (libm.so, libc++_shared.so, libcompiler_rt.so), and the PortMaster
-     FFmpeg video plugin. These are runtime components, not game files.
-  3. From the project root run:
-
-       python3 scripts/build_private.py \
-         --game "/path/to/HOLY GRAIL for DUMMIES" \
-         --utmt /path/to/UndertaleModCli \
-         --wrapper /path/to/runner-wrapper.apk \
-         --runner /path/to/gmloadernext.aarch64 \
-         --guest-libs /path/to/gmloader-next/lib/arm64-v8a \
-         --video-plugin /path/to/libgmlvideo-ffmpeg.so \
-         --astcenc /path/to/astcenc \
-         --device-gamedir /userdata/roms/ports/holygrail
-
-     The private build mirrors data/music/*.ogg inside holygrail.port under the
-     absolute device install path. The current GMLoaderNext AAsset shim only
-     reads inside the .port, so music is silent without those aliases. If you
-     install under a different path, pass the matching --device-gamedir.
-
-  4. Extract dist/private/holygrail-private.zip INTO the ports folder, so that
-     <ports>/holygrail/HOLY GRAIL for DUMMIES.sh exists.
-
-  5. Launch from EmulationStation/PortMaster. The launcher exports
-     XDG_RUNTIME_DIR=/var/run if it is unset; SDL audio needs it to reach
-     PipeWire through ALSA.
-
-Never publish holygrail.port, saves/data, saves/textures or the private ZIP:
-they contain purchased game content.
+If setup fails, check that you copied the Windows Steam build and that all
+required files are present. Do not delete gamedata/ until the converted game
+has launched successfully.
 
 Save files are written to holygrail/saves/. Back that folder up before
-replacing the port.
+reinstalling or updating the port.
